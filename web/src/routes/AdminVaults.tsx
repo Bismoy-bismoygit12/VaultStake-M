@@ -8,7 +8,7 @@ import { shortAddr } from '../wallet'
 import { chains, testnetIds } from '../wagmi'
 import { useSection } from '../cms/content'
 import {
-  NATIVE, addrLink, chainName, deployEthVault, deployFixedVault, deployTestUsd, deployVault, fmtDate, readToken, setDepositsOpen, setRate, topUp, txError,
+  NATIVE, addrLink, chainName, launchCoins, deployFixedVault, deployTestUsd, deployVault, fmtDate, readToken, setDepositsOpen, setRate, topUp, txError,
   useAdminVaults, useDeleteVault, useRegisterVault, useUpdateVault, useVaultState, type Vault,
 } from '../vaults'
 
@@ -223,32 +223,30 @@ function SetupEarn({ vaults, onDone }: { vaults: Vault[]; onDone: (m: string) =>
 
   const run = async () => {
     setErr('')
-    for (const c of todo) {
-      const isNative = c.sym.toUpperCase() === nativeSym
-      const rate = Math.min(Math.max(c.rate, 0), 50)
+    const list = todo.map(c => ({ name: c.name, symbol: c.sym, ratePct: Math.min(Math.max(c.rate, 0), 50), native: c.sym.toUpperCase() === nativeSym }))
+    let launched: Awaited<ReturnType<typeof launchCoins>> = []
+    try {
+      setBusy(`Confirm once in your wallet: sets up ${list.length} coin${list.length === 1 ? '' : 's'}…`)
+      launched = await launchCoins(chainId, list, ethReserve)
+    } catch (e) {
+      setErr(`Setup stopped: ${txError(e)}`)
+      setBusy(null)
+      return
+    }
+    // Save each new vault so the site shows it. Nothing here needs the wallet.
+    setBusy('Adding the vaults to the site…')
+    const failed: string[] = []
+    for (const l of launched) {
+      const c = list.find(x => x.symbol === l.symbol)!
       try {
-        if (isNative) {
-          setBusy(`${c.sym}: deploy the vault (1 of 2)…`)
-          const address = await deployEthVault(chainId, c.name, `sm${c.sym}`, rate)
-          const v = await register.mutateAsync({ name: c.name, chainId, address, assetAddress: NATIVE, assetSymbol: nativeSym, assetDecimals: 18, shareSymbol: `sm${c.sym}`, faucet: false, enabled: true, kind: 'native', maturity: null })
-          if (+ethReserve > 0) { setBusy(`${c.sym}: send ${ethReserve} ${nativeSym} to the interest reserve (2 of 2)…`); await topUp(v, ethReserve) }
-        } else {
-          setBusy(`${c.sym}: deploy test ${c.sym} with a faucet (1 of 3)…`)
-          const token = await deployTestUsd(chainId, `${c.sym} (test)`, c.sym)
-          setBusy(`${c.sym}: deploy the vault (2 of 3)…`)
-          const address = await deployVault(chainId, token, c.name, `sm${c.sym}`, rate)
-          const v = await register.mutateAsync({ name: c.name, chainId, address, assetAddress: token, assetSymbol: c.sym, assetDecimals: 18, shareSymbol: `sm${c.sym}`, faucet: true, enabled: true, kind: 'savings', maturity: null })
-          setBusy(`${c.sym}: fund the interest reserve with 10,000 test ${c.sym} (3 of 3)…`)
-          await topUp(v, '10000')
-        }
-      } catch (e) {
-        setErr(`${c.sym} stopped: ${txError(e)} Press the button again to carry on from here.`)
-        setBusy(null)
-        return
-      }
+        await register.mutateAsync(l.native
+          ? { name: c.name, chainId, address: l.vault, assetAddress: NATIVE, assetSymbol: nativeSym, assetDecimals: 18, shareSymbol: `sm${c.symbol}`, faucet: false, enabled: true, kind: 'native', maturity: null }
+          : { name: c.name, chainId, address: l.vault, assetAddress: l.token, assetSymbol: c.symbol, assetDecimals: 18, shareSymbol: `sm${c.symbol}`, faucet: true, enabled: true, kind: 'savings', maturity: null })
+      } catch { failed.push(`${l.symbol} (vault ${l.vault})`) }
     }
     setBusy(null)
-    onDone('Every Earn coin now has a live vault.')
+    if (failed.length) setErr(`Deployed, but these could not be saved to the site: ${failed.join(', ')}. Sign in again and reload; send these addresses if it keeps happening.`)
+    else onDone(`${launched.length} coin${launched.length === 1 ? '' : 's'} are now live on Earn.`)
   }
 
   return (
@@ -272,7 +270,7 @@ function SetupEarn({ vaults, onDone }: { vaults: Vault[]; onDone: (m: string) =>
           <li key={c.sym}>
             <TokenGlyph symbol={c.sym} />
             <span><b>{c.sym}</b> <small className="muted">{c.name} · {c.rate}%</small></span>
-            {has(c.sym) ? <span className="badge ok">Live</span> : <span className="badge">{c.sym.toUpperCase() === nativeSym ? '2 steps' : '3 steps'}</span>}
+            {has(c.sym) ? <span className="badge ok">Live</span> : <span className="badge">To set up</span>}
           </li>
         ))}
       </ul>
@@ -280,7 +278,7 @@ function SetupEarn({ vaults, onDone }: { vaults: Vault[]; onDone: (m: string) =>
       <button className="btn btn-primary" disabled={!acc.address || !todo.length || !!busy} onClick={run}>
         {busy ?? (!acc.address ? 'Connect your wallet above first' : todo.length ? `Set up ${todo.length} coin${todo.length === 1 ? '' : 's'} on ${chain?.name}` : 'All coins are live')}
       </button>
-      {!!todo.length && !busy && <p className="muted small-note">About {todo.reduce((n, c) => n + (c.sym.toUpperCase() === nativeSym ? 2 : 3), 0)} wallet confirmations in a row. You can stop and resume any time.</p>}
+      {!!todo.length && !busy && <p className="muted small-note">One wallet confirmation sets up every coin above that isn't live yet.</p>}
     </section>
   )
 }

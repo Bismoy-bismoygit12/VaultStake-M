@@ -165,7 +165,7 @@ The site never holds a private key. Vaults are deployed from the admin's own Met
 
 ### Make every Earn coin live
 
-Admin → Vaults → **Make every Earn coin live** gives each token in the Earn table its own vault on the chosen testnet in one go. For each token it deploys a free test version with a faucet (1,000 an hour), a savings vault at the row's rate, and funds the interest reserve with 10,000 test tokens. The network's own coin (ETH on Sepolia) gets a MossEthVault funded with a little real testnet ETH. Your wallet signs each step; it skips coins that already have a vault, so you can stop and resume.
+Admin → Vaults → **Make every Earn coin live** gives each token in the Earn table its own vault on the chosen testnet in one go. For each token it deploys a free test version with a faucet (1,000 an hour), a savings vault at the row's rate, and funds the interest reserve with 10,000 test tokens. The network's own coin (ETH on Sepolia) gets a MossEthVault funded with a little real testnet ETH. It all happens in one wallet confirmation (the MossLaunch contract does the work in its constructor), and it skips coins that already have a vault.
 
 Once a row has a vault, the Earn table shows it as **Live**, with the vault's on-chain rate, the total supplied, and your position.
 

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { erc20Abi, formatUnits, parseUnits, type Hash } from 'viem'
+import { erc20Abi, formatUnits, parseEventLogs, parseUnits, type Hash } from 'viem'
 import { deployContract, estimateFeesPerGas, getBalance, readContract, sendTransaction, simulateContract, watchAsset, switchChain, waitForTransactionReceipt, writeContract as sendTx, getAccount } from 'wagmi/actions'
 import { api } from './api'
-import { FixedVault, MossEthVault, MossVault, TestUSD } from './contracts.gen'
+import { FixedVault, MossEthVault, MossLaunch, MossVault, TestUSD } from './contracts.gen'
 import { chains, wagmiConfig , testnetIds } from './wagmi'
 
 /** A MossVault deployed from Admin → Vaults. */
@@ -335,4 +335,19 @@ export function useVaultTokenBalances(account: `0x${string}` | null | undefined,
       return rows.filter((r): r is NonNullable<typeof r> => !!r)
     },
   })
+}
+
+/**
+ * Sets up many coins in one wallet confirmation: deploys MossLaunch, whose constructor creates a test token and
+ * vault for each coin (or an ETH vault for the network's own coin) and funds their interest reserves.
+ */
+export async function launchCoins(chainId: number, coins: { name: string; symbol: string; ratePct: number; native: boolean }[], nativeReserve: string) {
+  await onChain(chainId)
+  const value = coins.some(c => c.native) ? parseUnits(nativeReserve || '0', 18) : 0n
+  const hash = await deployContract(wagmiConfig, { ...(await fees(chainId)),
+    abi: MossLaunch.abi, bytecode: MossLaunch.bytecode as `0x${string}`, chainId: chainId as 1, value,
+    args: [coins.map(c => ({ name: c.name, symbol: c.symbol, rateBps: BigInt(Math.round(c.ratePct * 100)), native: c.native }))],
+  })
+  const r = await confirm(chainId, hash)
+  return parseEventLogs({ abi: MossLaunch.abi, logs: r.logs, eventName: 'Launched' }).map(l => l.args as { symbol: string; vault: `0x${string}`; token: `0x${string}`; native: boolean })
 }
