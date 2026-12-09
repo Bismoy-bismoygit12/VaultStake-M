@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { erc20Abi, formatUnits, parseUnits, type Hash } from 'viem'
-import { deployContract, getBalance, readContract, sendTransaction, simulateContract, watchAsset, switchChain, waitForTransactionReceipt, writeContract as sendTx, getAccount } from 'wagmi/actions'
+import { deployContract, estimateFeesPerGas, getBalance, readContract, sendTransaction, simulateContract, watchAsset, switchChain, waitForTransactionReceipt, writeContract as sendTx, getAccount } from 'wagmi/actions'
 import { api } from './api'
 import { FixedVault, MossEthVault, MossVault, TestUSD } from './contracts.gen'
 import { chains, wagmiConfig , testnetIds } from './wagmi'
@@ -109,7 +109,22 @@ export function usePosition(v: Vault | null, account: `0x${string}` | null) {
 async function writeContract(config: typeof wagmiConfig, args: any): Promise<Hash> {
   const acc = getAccount(config)
   const { request } = await simulateContract(config, { ...args, account: acc.address })
-  return sendTx(config, request)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return sendTx(config, { ...request, gasPrice: undefined, ...(await fees(args.chainId)) } as any)
+}
+/**
+ * The fee to offer, from the network's own current base fee, with a small tip so it is picked up in seconds.
+ * Without this MetaMask fills in its own "market" guess, which on testnets is often thousands of times the real
+ * price and shows a red network-fee warning.
+ */
+async function fees(chainId: number) {
+  try {
+    const f = await estimateFeesPerGas(wagmiConfig, { chainId: chainId as 1 })
+    const tip = f.maxPriorityFeePerGas > 50_000_000n ? f.maxPriorityFeePerGas : 50_000_000n // at least 0.05 gwei
+    return { maxPriorityFeePerGas: tip, maxFeePerGas: f.maxFeePerGas * 2n + tip }
+  } catch {
+    return {} // let the wallet decide
+  }
 }
 async function onChain(chainId: number) {
   const acc = getAccount(wagmiConfig)
@@ -172,13 +187,13 @@ export async function takeFaucet(v: Vault) {
 // ── Admin: deploy and manage
 export async function deployTestUsd(chainId: number, name = 'Moss USD (test)', symbol = 'mUSD') {
   const me = await onChain(chainId)
-  const hash = await deployContract(wagmiConfig, { abi: TestUSD.abi, bytecode: TestUSD.bytecode as `0x${string}`, args: [name, symbol, me], chainId: chainId as 1 })
+  const hash = await deployContract(wagmiConfig, { ...(await fees(chainId)), abi: TestUSD.abi, bytecode: TestUSD.bytecode as `0x${string}`, args: [name, symbol, me], chainId: chainId as 1 })
   return (await confirm(chainId, hash)).contractAddress!
 }
 
 export async function deployVault(chainId: number, asset: `0x${string}`, name: string, symbol: string, ratePct: number) {
   const me = await onChain(chainId)
-  const hash = await deployContract(wagmiConfig, {
+  const hash = await deployContract(wagmiConfig, { ...(await fees(chainId)),
     abi: MossVault.abi, bytecode: MossVault.bytecode as `0x${string}`, chainId: chainId as 1,
     args: [asset, name, symbol, BigInt(Math.round(ratePct * 100)), me],
   })
@@ -188,7 +203,7 @@ export async function deployVault(chainId: number, asset: `0x${string}`, name: s
 /** A savings vault for the network's own coin (ETH on Sepolia). */
 export async function deployEthVault(chainId: number, name: string, symbol: string, ratePct: number) {
   const me = await onChain(chainId)
-  const hash = await deployContract(wagmiConfig, {
+  const hash = await deployContract(wagmiConfig, { ...(await fees(chainId)),
     abi: MossEthVault.abi, bytecode: MossEthVault.bytecode as `0x${string}`, chainId: chainId as 1,
     args: [name, symbol, BigInt(Math.round(ratePct * 100)), me],
   })
@@ -214,7 +229,7 @@ export async function topUp(v: Vault, amount: string) {
   const me = await onChain(v.chainId)
   const value = parseUnits(amount, v.assetDecimals)
   const hash = v.kind === 'native'
-    ? await sendTransaction(wagmiConfig, { to: v.address, value, chainId: v.chainId as 1 })
+    ? await sendTransaction(wagmiConfig, { to: v.address, value, chainId: v.chainId as 1, ...(await fees(v.chainId)) })
     : v.faucet
     ? await writeContract(wagmiConfig, { address: v.assetAddress, abi: testUsdAbi, functionName: 'mint', args: [v.address, value], chainId: v.chainId as 1 })
     : await writeContract(wagmiConfig, { address: v.assetAddress, abi: erc20Abi, functionName: 'transfer', args: [v.address, value], chainId: v.chainId as 1 })
@@ -289,7 +304,7 @@ export async function fixedWithdraw(v: Vault, id: number, onStep: (s: string) =>
 
 export async function deployFixedVault(chainId: number, asset: `0x${string}`, name: string, ratePct: number, maturity: Date) {
   const me = await onChain(chainId)
-  const hash = await deployContract(wagmiConfig, {
+  const hash = await deployContract(wagmiConfig, { ...(await fees(chainId)),
     abi: FixedVault.abi, bytecode: FixedVault.bytecode as `0x${string}`, chainId: chainId as 1,
     args: [asset, name, BigInt(Math.round(ratePct * 100)), BigInt(Math.floor(maturity.getTime() / 1000)), me],
   })
