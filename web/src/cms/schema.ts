@@ -54,13 +54,13 @@ export const PAGES: PageDef[] = [
           title: 'Five ways to put a dollar to work',
           cards: [
             { icon: 'dollar', name: 'smUSD', title: 'A balance that grows every 12 seconds', text: 'Deposit mUSD and get smUSD back. It grows at the Moss Savings Rate with every block, and you can take it out whenever you want.', ctaLabel: 'Get smUSD', ctaHref: '/app/earn',
-              stats: [{ label: 'Moss Savings Rate', value: '{savingsRate}', format: 'percent', suffix: 'APY' }, { label: 'Total smUSD supply', value: '{smusdSupply}', format: 'compact' }] },
+              stats: [{ label: 'Moss Savings Rate', value: '{savingsRate}', format: 'percent', suffix: 'APY' }, { label: 'Network', value: 'Sepolia testnet', format: 'plain' }] },
             { icon: 'stack', name: 'Fixed Yield', title: 'Know your rate before you commit', text: 'The rate is set the moment you supply and stays put until the end date. No surprises in between.', ctaLabel: 'Open Fixed Yield', ctaHref: '/app/earn',
               stats: [{ label: 'Fixed Yield', value: '{fixedRate}', format: 'percent', suffix: 'APY' }] },
             { icon: 'vault', name: 'Vaults', title: 'Let a curator spread the risk', text: 'One deposit of USDC, USDT or mUSD, split across lending markets that a curator picks and caps.', ctaLabel: 'Supply stablecoins', ctaHref: '/app/earn',
               stats: [{ label: 'Vaults', value: '{vaultsUpTo}', format: 'percent', suffix: 'APY', prefix: 'Up to' }] },
             { icon: 'bolt', name: 'stmUSD', title: 'Back the borrowers, earn more', text: 'Your stablecoins fund loans taken against staked MOSS. More risk than savings, and a higher rate to match.', ctaLabel: 'Open stmUSD', ctaHref: '/app/earn',
-              stats: [{ label: 'stmUSD', value: '{stakedRate}', format: 'percent', suffix: 'APY' }, { label: 'Total stmUSD supply', value: '{stmusdSupply}', format: 'compact' }] },
+              stats: [{ label: 'stmUSD', value: '{stakedRate}', format: 'percent', suffix: 'APY' }, { label: 'Tokens', value: 'Test only', format: 'plain' }] },
             { icon: 'sprout', name: 'Ecosystem Rewards', title: 'Bonus tokens from projects on Mosswire', text: 'Supply mUSD and collect tokens and points from teams building on top of the protocol.', ctaLabel: 'See rewards', ctaHref: '/app/earn',
               stats: [{ label: 'Canopy Rewards', value: '6.02', format: 'percent', suffix: 'APY' }, { label: 'Root Points', value: '4.4', format: 'percent', suffix: 'APY' }] },
           ],
@@ -72,8 +72,8 @@ export const PAGES: PageDef[] = [
           t('ctaLabel', 'Button text'), url('ctaHref', 'Button link'), t('linkLabel', 'Small link text'), url('linkHref', 'Small link')],
         defaults: {
           title: 'One USDC in, one mUSD out', text: 'Swap either way at exactly 1:1, with no fee and no slippage. mUSD is your way into savings, fixed rates and rewards.',
-          stats: [{ label: 'mUSD supply', value: '{musdSupply}', format: 'compact' }, { label: 'mUSD collateral', value: '{musdCollateral}', format: 'usd-compact' }],
-          ctaLabel: 'Get mUSD', ctaHref: '/app/convert', linkLabel: 'See what backs mUSD', linkHref: '#',
+          stats: [{ label: 'Rate', value: '1:1', format: 'plain' }, { label: 'mUSD', value: 'Free test token', format: 'plain' }],
+          ctaLabel: 'Get mUSD', ctaHref: '/app/convert', linkLabel: 'About this demo', linkHref: '/about',
         },
       },
       {
@@ -85,7 +85,7 @@ export const PAGES: PageDef[] = [
           text1: 'MOSS holders vote on rates, new vaults and risk limits. Stake your MOSS and the rewards for voting arrive on their own.',
           text2: 'Need cash without selling? Borrow mUSD against the MOSS you have staked, and keep earning while you do.',
           ctaLabel: 'Stake MOSS', ctaHref: '/app/stake',
-          stats: [{ label: 'MOSS price', value: '{mossPrice}', format: 'usd-price' }, { label: 'MOSS market cap', value: '{mossMcap}', format: 'usd-compact' }, { label: 'MOSS stake rate', value: '{mossStakeRate}', format: 'percent', suffix: 'APY' }],
+          stats: [{ label: 'MOSS', value: 'Test token, no value', format: 'plain' }, { label: 'MOSS stake rate', value: '{mossStakeRate}', format: 'percent', suffix: 'APY' }],
         },
       },
       {
@@ -136,10 +136,9 @@ export const PAGES: PageDef[] = [
           blurb: 'Savings, staking and swaps for stablecoin holders. Your keys never leave your wallet.',
           columns: [
             { title: 'Products', links: [{ label: 'Savings', href: '/app/earn' }, { label: 'Fixed Yield', href: '/app/earn' }, { label: 'Vaults', href: '/app/earn' }, { label: 'Stake', href: '/app/stake' }, { label: 'Swap', href: '/app/convert' }] },
-            { title: 'Resources', links: [{ label: 'Highlights', href: '#highlights' }, { label: 'Docs', href: '#' }, { label: 'Audits', href: '#' }, { label: 'Brand kit', href: '#' }] },
-            { title: 'Community', links: [{ label: 'X', href: '#' }, { label: 'Telegram', href: '#' }, { label: 'Discord', href: '#' }, { label: 'Admin', href: '/admin' }] },
+            { title: 'Mosswire', links: [{ label: 'About this project', href: '/about' }, { label: 'Terms of use', href: '/terms' }, { label: 'Highlights', href: '#highlights' }, { label: 'Admin', href: '/admin' }] },
           ],
-          fine: 'Rates are variable and can change. Nothing here is financial advice.',
+          fine: 'Mosswire is an independent testnet demo on Sepolia. It uses test tokens with no real value, is not affiliated with any other protocol, and nothing here is financial advice.',
         },
       },
     ],
@@ -148,9 +147,9 @@ export const PAGES: PageDef[] = [
     id: 'earn', label: 'App: Earn', path: '/app/earn', help: 'Savings, Fixed Yield and the table of opportunities.',
     sections: [
       { id: 'intro', label: 'Page heading', fields: [list('chips', 'Small labels above the title', 'Label', [t('text', 'Text')], 4), t('title', 'Title'), ta('text', 'Description')],
-        defaults: { chips: [{ text: '{musdSupply:usd-compact} in circulation' }, { text: 'Running for {years} years' }], title: 'Choose how hard your dollars work', text: 'Mosswire gives you non-custodial access to mUSD and the products built on it. Several strategies, one place.' } },
+        defaults: { chips: [{ text: 'Sepolia testnet' }, { text: 'Test tokens only' }], title: 'Choose how hard your dollars work', text: 'Mosswire gives you non-custodial access to mUSD and the products built on it. Several strategies, one place.' } },
       { id: 'savings', label: 'Moss Savings card', fields: [t('badge', 'Badge'), t('title', 'Title'), ta('text', 'Description'), t('rate', 'Rate', 'Number or {placeholder}'), sel('risk', 'Risk', RISKS), t('button', 'Button text')],
-        defaults: { badge: 'Powered by Mosswire', title: 'Moss Savings', text: 'smUSD gives you the Moss Savings Rate with instant withdrawals and no fees. The rate is variable and paid from protocol revenue.', rate: '{savingsRate}', risk: 'Core', button: 'Supply' } },
+        defaults: { badge: 'Testnet vault', title: 'Moss Savings', text: 'smUSD gives you the Moss Savings Rate with instant withdrawals and no fees. The rate is variable and paid from protocol revenue.', rate: '{savingsRate}', risk: 'Core', button: 'Supply' } },
       { id: 'fixed', label: 'Fixed Yield card', fields: [t('badge', 'Badge'), t('title', 'Title'), ta('text', 'Description'), t('rate', 'Rate', 'Number or {placeholder}'), t('maturity', 'Maturity date'), sel('risk', 'Risk', RISKS), t('button', 'Button text')],
         defaults: { badge: 'Fixed yield', title: 'Fixed Yield', text: 'Your rate is locked when you supply. Hold to the maturity date to receive it. Leaving early gives back what you put in, without the interest.', rate: '{fixedRate}', maturity: '30 Jun 2027', risk: 'Core', button: 'Supply' } },
       { id: 'opportunities', label: 'Earn opportunities table',
@@ -174,20 +173,20 @@ export const PAGES: PageDef[] = [
     id: 'stake', label: 'App: Stake MOSS', path: '/app/stake', help: 'Staking form, reward choices and the stats panel.',
     sections: [
       { id: 'intro', label: 'Page heading', fields: [list('chips', 'Small labels above the title', 'Label', [t('text', 'Text')], 4), t('title', 'Title'), ta('text', 'Description')],
-        defaults: { chips: [{ text: 'MOSS {mossPrice:usd-price}' }, { text: '{mossMcap:usd-compact} market cap' }], title: 'Stake MOSS', text: 'Stake MOSS to take part in governance and earn rewards. You can borrow mUSD against staked MOSS later.' } },
+        defaults: { chips: [{ text: 'Sepolia testnet' }, { text: 'Test tokens only' }], title: 'Stake MOSS', text: 'Stake MOSS to take part in governance and earn rewards. You can borrow mUSD against staked MOSS later.' } },
       { id: 'rewards', label: 'Reward choices', fields: [t('legend', 'Heading'), list('items', 'Rewards', 'Reward', [t('label', 'Name'), t('note', 'Note'), num('apy', 'APY %')], 6)],
         defaults: { legend: 'Choose your reward', items: [{ label: 'mUSD', note: 'Paid in mUSD', apy: 11.2 }, { label: 'Canopy', note: 'Paid in CNPY tokens', apy: 9.8 }] } },
       { id: 'side', label: 'Stats panel', fields: [list('rows', 'Rows', 'Row', [t('label', 'Label'), t('value', 'Value', 'Text or {placeholder}')], 8)],
-        defaults: { rows: [{ label: 'Stake rate', value: '{mossStakeRate:percent} APY' }, { label: 'Total MOSS staked', value: '8.42B' }, { label: 'Stakers', value: '21,904' }, { label: 'Borrow rate against MOSS', value: '7.25%' }] } },
+        defaults: { rows: [{ label: 'Stake rate', value: '{mossStakeRate:percent} APY' }, { label: 'Network', value: 'Sepolia testnet' }, { label: 'Rewards paid in', value: 'Test tokens' }] } },
     ],
   },
   {
     id: 'convert', label: 'App: Convert', path: '/app/convert', help: 'The stablecoin converter.',
     sections: [
       { id: 'intro', label: 'Page heading', fields: [list('chips', 'Small labels above the title', 'Label', [t('text', 'Text')], 4), t('title', 'Title'), ta('text', 'Description')],
-        defaults: { chips: [{ text: '1:1 exchange rate' }, { text: '$0.00 fees paid' }], title: 'Swap stablecoins at 1:1', text: 'Move between stablecoins with confidence. Conversions settle at a fixed 1:1 rate, with no fees and no slippage.' } },
+        defaults: { chips: [{ text: '1:1 exchange rate' }, { text: 'Sepolia testnet' }], title: 'Swap stablecoins at 1:1', text: 'Move between stablecoins with confidence. Conversions settle at a fixed 1:1 rate, with no fees and no slippage.' } },
       { id: 'widget', label: 'Converter', fields: [t('convertTab', 'First tab'), t('bridgeTab', 'Second tab'), t('network', 'Network label'), t('bridgeNetwork', 'Network label on second tab'), t('review', 'Button when connected')],
-        defaults: { convertTab: 'Convert', bridgeTab: 'Bridge', network: 'Ethereum', bridgeNetwork: 'Ethereum → Base', review: 'Review' } },
+        defaults: { convertTab: 'Convert', bridgeTab: 'Bridge', network: 'Sepolia testnet', bridgeNetwork: 'Sepolia testnet', review: 'Review' } },
     ],
   },
   {
@@ -203,11 +202,26 @@ export const PAGES: PageDef[] = [
           { icon: 'moss', name: 'Stake MOSS', badge: '{mossStakeRate}%', text: 'Stake MOSS to vote, earn rewards and borrow mUSD.', risk: 'Advanced', cta: 'Open staking', href: '/app/stake' },
         ] } },
       { id: 'stats', label: 'Protocol statistics', fields: [t('title', 'Section title'), list('items', 'Tiles', 'Tile', [t('label', 'Label'), t('value', 'Value', 'Text or {placeholder}')], 12)],
-        defaults: { title: 'Protocol statistics', items: [
-          { label: 'mUSD supply', value: '{musdSupply:usd-compact}' }, { label: 'mUSD collateral', value: '{musdCollateral:usd-compact}' },
-          { label: 'smUSD supply', value: '{smusdSupply:usd-compact}' }, { label: 'Moss Savings Rate', value: '{savingsRate}%' },
-          { label: 'MOSS price', value: '{mossPrice:usd-price}' }, { label: 'MOSS stake rate', value: '{mossStakeRate}%' },
+        defaults: { title: 'About this demo', items: [
+          { label: 'Network', value: 'Sepolia testnet' }, { label: 'Tokens', value: 'Test tokens, no real value' },
+          { label: 'Moss Savings Rate', value: '{savingsRate}%' }, { label: 'MOSS stake rate', value: '{mossStakeRate}%' },
         ] } },
+    ],
+  },
+  {
+    id: 'about', label: 'About and terms', path: '/about', help: 'The About page and the Terms page, linked from the footer and the testnet notice.',
+    sections: [
+      { id: 'about', label: 'About page',
+        fields: [t('title', 'Title'), ta('intro', 'What Mosswire is'), ta('testnet', 'Testnet notice'), t('owner', 'Who runs it', 'Your name or team name'), t('contact', 'Contact', 'An email address or a link'), ta('independent', 'Independence note')],
+        defaults: {
+          title: 'About Mosswire',
+          intro: 'Mosswire is an independent demo of a stablecoin savings app. You can supply test tokens to vaults, watch them earn a rate, stake, swap and withdraw, all on the Sepolia test network.',
+          testnet: 'Everything here runs on Sepolia, a public Ethereum test network. The tokens are free test tokens from the site’s faucet and have no real value. Never send real funds to these contracts.',
+          owner: '', contact: '',
+          independent: 'Mosswire is its own project. It is not affiliated with, endorsed by, or a copy of any other protocol, wallet or company.',
+        } },
+      { id: 'terms', label: 'Terms page', fields: [t('title', 'Title'), ta('body', 'Terms')],
+        defaults: { title: 'Terms of use', body: 'Mosswire is experimental software provided as is, for testing and learning only. It runs on a test network with tokens that have no value. Rates shown are set by the site’s admin for the demo and can change at any time. Nothing on this site is financial advice. Your wallet signs every transaction, and Mosswire never holds your keys.' } },
     ],
   },
   {
@@ -220,8 +234,8 @@ export const PAGES: PageDef[] = [
           num('vaultsUpTo', 'Best vault rate % — {vaultsUpTo}'), num('musdSupply', 'mUSD supply — {musdSupply}', undefined, 1), num('musdCollateral', 'mUSD collateral, USD — {musdCollateral}', undefined, 1),
           num('smusdSupply', 'smUSD supply — {smusdSupply}', undefined, 1), num('stmusdSupply', 'stmUSD supply — {stmusdSupply}', undefined, 1), num('mossPrice', 'MOSS price, USD — {mossPrice}', undefined, 0.0001),
           num('mossMcap', 'MOSS market cap, USD — {mossMcap}', undefined, 1), num('mossStakeRate', 'MOSS stake rate % — {mossStakeRate}'), num('years', 'Years running — {years}', undefined, 1)],
-        defaults: { savingsRate: 4.25, stakedRate: 9.3, fixedRate: 5.1, vaultsUpTo: 11.4, musdSupply: 6840000000, musdCollateral: 9120000000, smusdSupply: 2140000000,
-          stmusdSupply: 88300000, mossPrice: 0.0612, mossMcap: 1270000000, mossStakeRate: 11.2, years: 4 } },
+        defaults: { savingsRate: 4.25, stakedRate: 9.3, fixedRate: 5.1, vaultsUpTo: 11.4, musdSupply: 0, musdCollateral: 0, smusdSupply: 0,
+          stmusdSupply: 0, mossPrice: 0, mossMcap: 0, mossStakeRate: 11.2, years: 0 } },
     ],
   },
 ]

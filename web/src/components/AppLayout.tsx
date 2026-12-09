@@ -1,4 +1,5 @@
 import { Link, Outlet } from '@tanstack/react-router'
+import { TestnetNotice } from './TestnetNotice'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from './Logo'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -32,6 +33,7 @@ export function AppLayout() {
         <div className="hex-field hex-fixed" aria-hidden="true" />
         <MatrixRain className="app-rain" />
         <a href="#main" className="skip">Skip to content</a>
+        <TestnetNotice />
         <header className="a-head">
           <Link to="/" className="brand" aria-label="Mosswire home"><Logo /></Link>
           <nav className="a-tabs" aria-label="App">

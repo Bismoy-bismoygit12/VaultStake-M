@@ -904,3 +904,13 @@ h1, h2, h3, h4, .stat-value, .logo-word { letter-spacing: -0.035em; }
 /* Phone wallet bar: open in MetaMask, or connect inside it */
 .mobile-wallet { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--surface-2, rgba(255,255,255,.06)); border: 1px solid var(--line, rgba(255,255,255,.12)); font-size: 14px; }
 .mobile-wallet .btn { flex-shrink: 0; white-space: nowrap; }
+
+/* Testnet notice and About/Terms pages */
+.testnet-notice { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background-color: color-mix(in srgb, var(--bg, #0a0a0a) 82%, transparent); padding: 8px 16px; text-align: center; font-size: 13px; line-height: 1.45; background-image: linear-gradient(color-mix(in srgb, var(--accent, #ffe500) 12%, transparent), color-mix(in srgb, var(--accent, #ffe500) 12%, transparent)); border-top: 1px solid color-mix(in srgb, var(--accent, #ffe500) 35%, transparent); }
+.testnet-notice a { color: inherit; text-decoration: underline; margin-left: 4px; }
+.prose-page { max-width: 46rem; padding-top: 7rem; padding-bottom: 5rem; }
+.prose-page h1 { margin-bottom: 1rem; }
+.prose-page h2 { margin: 2rem 0 0.5rem; font-size: 1.25rem; }
+.prose-page p { line-height: 1.65; margin: 0 0 0.9rem; }
+.prose-page a { text-decoration: underline; }
+body { padding-bottom: 44px; }

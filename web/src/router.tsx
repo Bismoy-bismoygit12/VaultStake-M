@@ -14,12 +14,15 @@ import { AdminVaultsPage } from './routes/AdminVaults'
 import { AdminPagesPage } from './routes/AdminPages'
 import { AdminPageEditPage } from './routes/AdminPageEdit'
 import { NotFound } from './routes/NotFound'
+import { AboutPage, TermsPage } from './routes/About'
 import { fetchMe, queryClient } from './api'
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFound })
 
 const landing = createRoute({ getParentRoute: () => rootRoute, id: 'landing', component: LandingLayout })
 const home = createRoute({ getParentRoute: () => landing, path: '/', component: LandingPage })
+const about = createRoute({ getParentRoute: () => landing, path: '/about', component: AboutPage })
+const terms = createRoute({ getParentRoute: () => landing, path: '/terms', component: TermsPage })
 
 const app = createRoute({ getParentRoute: () => rootRoute, path: '/app', component: AppLayout })
 const appIndex = createRoute({ getParentRoute: () => app, path: '/', beforeLoad: () => { throw redirect({ to: '/app/earn' }) } })
@@ -44,7 +47,7 @@ const adminPages = createRoute({ getParentRoute: () => adminArea, path: '/admin/
 const adminPageEdit = createRoute({ getParentRoute: () => adminArea, path: '/admin/pages/$pageId', component: AdminPageEditPage })
 
 const routeTree = rootRoute.addChildren([
-  landing.addChildren([home]),
+  landing.addChildren([home, about, terms]),
   app.addChildren([appIndex, earn, convert, stake, portfolio]),
   adminLogin,
   adminArea.addChildren([adminPages, adminPageEdit, adminAssets, adminNetworks, adminVaults]),

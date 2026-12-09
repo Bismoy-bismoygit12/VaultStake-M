@@ -1,4 +1,5 @@
 import { Link, Outlet } from '@tanstack/react-router'
+import { TestnetNotice } from './TestnetNotice'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from './Logo'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -62,6 +63,7 @@ function LandingShell() {
   return (
     <div className="landing">
       <a href="#main" className="skip">Skip to content</a>
+        <TestnetNotice />
       <header className={`l-head ${scrolled ? 'is-scrolled' : ''} ${burger ? 'is-open' : ''}`}>
         <Link to="/" className="brand" aria-label="Mosswire home"><Logo /></Link>
         {head.visible && (

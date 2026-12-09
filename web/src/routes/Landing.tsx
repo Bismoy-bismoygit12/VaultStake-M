@@ -16,7 +16,7 @@ function Stat({ s, p }: { s: StatDef; p: Protocol }) {
       <span className="stat-label">{label} <i className="info" title={label}>i</i></span>
       <span className="stat-value">
         {s.prefix && <small className="pre">{fill(s.prefix, p)} </small>}
-        <CountUp value={toNumber(s.value, p)} format={n => formatValue(n, s.format)} />{s.suffix && <small> {fill(s.suffix, p)}</small>}
+        {s.format === 'plain' ? fill(s.value, p) : <CountUp value={toNumber(s.value, p)} format={n => formatValue(n, s.format)} />}{s.suffix && <small> {fill(s.suffix, p)}</small>}
       </span>
     </div>
   )
