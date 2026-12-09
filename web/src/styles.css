@@ -796,10 +796,6 @@ h1, h2, h3, h4, .stat-value, .logo-word { letter-spacing: -0.035em; }
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--hex-lit) 22%, transparent), transparent 45%); }
 :is(.p-card, .art-card, .moss-card, .news, .stake-side, .widget, .t-wrap).is-lit::after { opacity: 1; }
 
-/* Cut corners on cards and panels only; buttons, tabs and chips keep their normal rounded shape (browsers without corner-shape keep the rounded look) */
-@supports (corner-shape: bevel) {
-  :is(.p-card, .moss-card, .news, .art-card, .stake-side, .widget, .widget-box, .t-wrap, .table-wrap, .modal, .login-card, .cms-form, .earn-card, .stat-card, .page-row, .mega, .portfolio-card, .connect-card) { corner-shape: bevel round bevel round; }
-}
 ::selection { background: #ffe500; color: #111; }
 
 /* 3D hero */
