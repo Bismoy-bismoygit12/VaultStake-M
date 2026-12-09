@@ -904,3 +904,7 @@ h1, h2, h3, h4, .stat-value, .logo-word { letter-spacing: -0.035em; }
 .setup-list li > span:nth-child(2) { flex: 1; min-width: 0; }
 .setup-list small { display: block; }
 .badge.ok { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* Phone wallet bar: open in MetaMask, or connect inside it */
+.mobile-wallet { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--surface-2, rgba(255,255,255,.06)); border: 1px solid var(--line, rgba(255,255,255,.12)); font-size: 14px; }
+.mobile-wallet .btn { flex-shrink: 0; white-space: nowrap; }

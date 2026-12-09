@@ -64,7 +64,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         openModal: () => { reset(); setModalOpen(true) },
         closeModal: () => setModalOpen(false),
         connect: (which = 'metaMask') => {
-          const c = which === 'metaMask' ? connectors[0] : connectors[1]
+          // No wallet in this browser (a phone's Chrome or Safari): hand over to the MetaMask app.
+          const c = which === 'metaMask' && !env.hasInjected ? connectors.find(x => x.id === 'metaMaskSDK') : which === 'metaMask' ? connectors[0] : connectors[1]
           if (c) connect({ connector: c })
         },
         disconnect: () => disconnect(),

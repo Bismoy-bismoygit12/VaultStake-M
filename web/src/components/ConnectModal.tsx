@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useWallet } from '../wallet'
+import { isPhone, metaMaskAppLink } from './MobileWallet'
 
 export function ConnectModal() {
   const w = useWallet()
@@ -29,6 +30,24 @@ export function ConnectModal() {
             </span>
             {w.status === 'connecting' && <span className="spinner" aria-hidden="true" />}
           </button>
+        ) : isPhone() ? (
+          <>
+            <button className="wallet-option" onClick={() => w.connect('metaMask')} disabled={w.status === 'connecting'} aria-busy={w.status === 'connecting' || undefined}>
+              <MetaMaskMark />
+              <span>
+                <strong>MetaMask app</strong>
+                <small>{w.status === 'connecting' ? 'Approve in the MetaMask app, then come back here…' : 'Opens MetaMask to approve, then brings you back'}</small>
+              </span>
+              {w.status === 'connecting' && <span className="spinner" aria-hidden="true" />}
+            </button>
+            <a className="wallet-option" href={metaMaskAppLink()}>
+              <MetaMaskMark />
+              <span>
+                <strong>Open inside MetaMask</strong>
+                <small>Or use Mosswire in MetaMask's own browser</small>
+              </span>
+            </a>
+          </>
         ) : (
           <a className="wallet-option" href="https://metamask.io/download/" target="_blank" rel="noreferrer">
             <MetaMaskMark />

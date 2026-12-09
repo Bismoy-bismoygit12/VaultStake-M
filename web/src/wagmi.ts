@@ -4,7 +4,7 @@ import {
   arbitrum, arbitrumSepolia, base, baseSepolia, bsc, bscTestnet, hardhat, hoodi, mainnet,
   optimism, optimismSepolia, polygon, polygonAmoy, sepolia,
 } from 'wagmi/chains'
-import { injected } from 'wagmi/connectors'
+import { injected, metaMask } from 'wagmi/connectors'
 
 export const mainnets = [mainnet, arbitrum, base, optimism, polygon, bsc] as const
 export const testnets = [sepolia, hoodi, arbitrumSepolia, baseSepolia, optimismSepolia, polygonAmoy, bscTestnet] as const
@@ -18,7 +18,9 @@ const rpc = (url?: string) => (url ? fallback([http(url), http()]) : http())
 const baseOpts = {
   chains: builtIn,
   // MetaMask first; the generic one covers any other wallet that injects window.ethereum.
-  connectors: [injected({ target: 'metaMask' }), injected()],
+  // Desktop: the browser extension. Phone without a wallet: MetaMask's connector opens the MetaMask app, which asks
+  // to approve the connection (and every transaction) and then returns to the site.
+  connectors: [injected({ target: 'metaMask' }), injected(), metaMask({ dapp: { name: 'Mosswire', url: typeof location === 'undefined' ? undefined : location.origin } })],
   transports: {
     [mainnet.id]: rpc('https://ethereum-rpc.publicnode.com'),
     [arbitrum.id]: rpc('https://arbitrum-one-rpc.publicnode.com'),

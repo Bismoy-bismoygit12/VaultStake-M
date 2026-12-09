@@ -4,6 +4,7 @@ import { Logo } from './Logo'
 import { ThemeSwitch } from './ThemeSwitch'
 import { ConnectButton } from './ConnectButton'
 import { ConnectModal } from './ConnectModal'
+import { MobileWalletBar } from './MobileWallet'
 import { ProductIcon } from './Art'
 import { MatrixRain } from './MatrixRain'
 import { WalletProvider } from '../wallet'
@@ -55,6 +56,7 @@ export function AppLayout() {
             )}
           </div>
         </header>
+        <MobileWalletBar />
         <main id="main" className="a-main"><Outlet /></main>
       </div>
       <ConnectModal />
