@@ -1,0 +1,30 @@
+{
+  "networks": [
+    {
+      "name": "Veltis Testnet",
+      "chainId": 835471,
+      "rpcUrl": "https://evm.veltis-network.tech",
+      "symbol": "VLTS",
+      "decimals": 18,
+      "explorerUrl": null,
+      "logo": null,
+      "testnet": true,
+      "enabled": true
+    }
+  ],
+  "vaults": [
+    {
+      "name": "Moss Savings",
+      "chainId": 11155111,
+      "address": "0x54f2ee862ea6776caba58811dba59787009bccf4",
+      "assetAddress": "0x60531cb164b83a762a1f29a0ad60da57584a4678",
+      "assetSymbol": "mUSD",
+      "assetDecimals": 18,
+      "shareSymbol": "smUSD",
+      "faucet": true,
+      "enabled": true,
+      "kind": "savings",
+      "maturity": null
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import bcrypt from 'bcryptjs'
 import { pool, SCHEMA } from './db.js'
 
@@ -115,6 +116,19 @@ async function main() {
       await pool.query(`insert into ${SCHEMA}.admins (email, password_hash) values ($1, $2)`, [email, await bcrypt.hash(password, 12)])
       console.log(`Created admin ${email}`)
     }
+  }
+
+  // Starter networks and vaults (public addresses only), added once while those tables are still empty.
+  const starter = JSON.parse(readFileSync(new URL('../seed/starter.json', import.meta.url), 'utf8'))
+  if ((await pool.query(`select count(*)::int as n from ${SCHEMA}.networks`)).rows[0].n === 0) {
+    for (const n of starter.networks)
+      await pool.query(`insert into ${SCHEMA}.networks (name, chain_id, rpc_url, symbol, decimals, explorer_url, logo, testnet, enabled) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (chain_id) do nothing`,
+        [n.name, n.chainId, n.rpcUrl, n.symbol, n.decimals, n.explorerUrl, n.logo, n.testnet, n.enabled])
+  }
+  if ((await pool.query(`select count(*)::int as n from ${SCHEMA}.vaults`)).rows[0].n === 0) {
+    for (const v of starter.vaults)
+      await pool.query(`insert into ${SCHEMA}.vaults (name, chain_id, address, asset_address, asset_symbol, asset_decimals, share_symbol, faucet, enabled, kind, maturity) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict (chain_id, address) do nothing`,
+        [v.name, v.chainId, v.address, v.assetAddress, v.assetSymbol, v.assetDecimals, v.shareSymbol, v.faucet, v.enabled, v.kind, v.maturity])
   }
 
   const a = await pool.query(`select count(*)::int as n from ${SCHEMA}.assets`)
