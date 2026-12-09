@@ -76,7 +76,7 @@ export let customNetworks: CustomNetwork[] = []
 
 export async function loadNetworks() {
   try {
-    const r = await fetch('/api/networks', { signal: AbortSignal.timeout(4000) })
+    const r = await fetch('/api/networks', { signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(4000) : undefined })
     const { networks } = await r.json() as { networks: CustomNetwork[] }
     const extra = networks.filter(n => !builtIn.some(c => c.id === n.chainId))
     if (!extra.length) return

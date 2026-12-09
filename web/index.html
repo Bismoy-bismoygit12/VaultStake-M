@@ -14,7 +14,21 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a0a0a;color:#e8e8e8;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px">
+      <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 18v28L32 60 8 46V18z" fill="#ffe500"/><path d="M20 44V22l12 12 12-12v22" fill="none" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round"/></svg>
+      <div id="boot-msg">Loading Mosswire…</div>
+    </div></div>
+    <script>
+      // If the app cannot start (an old in-wallet browser, a blocked script), say so instead of a blank screen.
+      (function () {
+        function fail(why) {
+          var m = document.getElementById('boot-msg'); if (!m) return
+          m.innerHTML = 'This browser could not open Mosswire.<br><small style="opacity:.7">' + why + '</small><br><br>Update your wallet app, or open this page in Chrome or Safari.<br><br><button onclick="location.reload()" style="padding:10px 20px;border-radius:999px;border:0;background:#ffe500;color:#000;font-weight:700">Try again</button>'
+        }
+        window.addEventListener('error', function (e) { if (document.getElementById('boot')) fail((e && e.message) || 'Script error') })
+        setTimeout(function () { if (document.getElementById('boot')) fail('It took too long to load.') }, 15000)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
