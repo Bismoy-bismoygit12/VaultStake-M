@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Mosswire ব্যবহার নির্দেশিকা</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Nirmala UI", "Noto Sans Bengali", sans-serif; font-size: 10.4pt; line-height: 1.55; color: #1d2320; margin: 0; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2.5pt solid #c9a400; padding-bottom: 6pt; margin-bottom: 9pt; }
+  h1 { font-size: 21pt; margin: 0; line-height: 1.2; color: #14201a; }
+  header p { margin: 2pt 0 0; color: #4d5a53; }
+  .site { text-align: right; font-size: 9pt; color: #4d5a53; }
+  .site b { display: block; color: #14201a; font-size: 9.6pt; }
+  h2 { font-size: 13pt; margin: 11pt 0 4pt; color: #14201a; padding-left: 7pt; border-left: 4pt solid #c9a400; line-height: 1.3; }
+  h3 { font-size: 10.8pt; margin: 6pt 0 1pt; color: #14201a; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0 0 5pt; padding-left: 17pt; }
+  li { margin: 0 0 2pt; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 14pt; }
+  .card { background: #f6f4ea; border-radius: 6pt; padding: 6pt 9pt; }
+  .card h3 { margin-top: 0; }
+  .card p { margin: 0; }
+  .note { background: #fff7d1; border: 1pt solid #e6cf5c; border-radius: 6pt; padding: 6pt 9pt; margin-top: 6pt; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #eeece2; padding: 0 3pt; border-radius: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 5pt; }
+  td { padding: 3.5pt 6pt; border-bottom: 0.6pt solid #ddd8c4; vertical-align: top; }
+  td:first-child { width: 27%; font-weight: 700; color: #14201a; }
+  .page2 { break-before: page; }
+  footer { margin-top: 8pt; font-size: 8.6pt; color: #6b756f; border-top: 0.6pt solid #ddd8c4; padding-top: 4pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Mosswire ব্যবহার নির্দেশিকা</h1>
+    <p>সাইটে কী কী আছে, কী কাজ করে, আর কীভাবে ব্যবহার করবেন</p>
+  </div>
+  <div class="site"><b>vaultstake-m-production.up.railway.app</b>ডিসেম্বর ২০২৬</div>
+</header>
+
+<h2>Mosswire কী?</h2>
+<p>Mosswire একটা stablecoin সঞ্চয়ের ওয়েবসাইট। MetaMask wallet যুক্ত করলে আপনি সব network-এ নিজের আসল balance দেখতে পারবেন, আর test টাকা (mUSD) vault-এ রেখে সুদ পেতে পারবেন। সব লেনদেন blockchain-এ হয়, আর আপনার wallet-এর চাবি সাইট কখনো দেখে না। সাইটের প্রতিটা লেখা, coin আর vault admin panel থেকে বদলানো যায়।</p>
+
+<h2>প্রধান ফিচার</h2>
+<div class="grid">
+  <div class="card"><h3>Portfolio</h3><p>Wallet-এর সব coin ও token-এর balance, প্রতিটা network আলাদা করে। আপনার সঞ্চয় আর তার বাড়তি অংশও এখানে দেখায়।</p></div>
+  <div class="card"><h3>Earn</h3><p>টাকা রেখে সুদ পাওয়ার জায়গা। দুই রকম: Moss Savings (rate বদলাতে পারে, যখন খুশি তোলা যায়) আর Fixed Yield (rate নির্দিষ্ট থাকে)।</p></div>
+  <div class="card"><h3>Stake ও Swap</h3><p>MOSS stake করা আর এক coin থেকে আরেক coin-এ convert করার পেজ। এখনো দেখানোর জন্য, আসল লেনদেন চালু হয়নি।</p></div>
+  <div class="card"><h3>অনেক network</h3><p>Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Chain, এদের testnet (যেমন Sepolia), আর admin-এর যোগ করা যেকোনো network, যেমন Veltis।</p></div>
+</div>
+
+<h2>শুরু করবেন যেভাবে</h2>
+<ol>
+  <li>কম্পিউটারের browser-এ <b>MetaMask</b> extension রাখুন।</li>
+  <li>সাইটে উপরের ডান কোণে <b>Connect wallet</b> চাপুন, তারপর MetaMask-এ অনুমতি দিন।</li>
+  <li><b>Portfolio</b>-তে গেলে আপনার সব balance দেখাবে। MetaMask-এ account বা network বদলালে সাথে সাথে বদলে যায়।</li>
+  <li>নতুন network দরকার হলে Portfolio-র <b>Add to MetaMask</b> কার্ড চাপুন। mUSD দেখতে <b>Add mUSD to MetaMask</b> চাপুন।</li>
+</ol>
+
+<h2>সঞ্চয় করবেন যেভাবে (Moss Savings)</h2>
+<ol>
+  <li><b>Earn</b> পেজে Moss Savings-এর <b>Supply</b> চাপুন।</li>
+  <li>Test mUSD না থাকলে popup-এর <b>free test mUSD</b> link থেকে নিন। প্রতি ঘণ্টায় ১,০০০ mUSD পাওয়া যায়।</li>
+  <li>টাকার পরিমাণ লিখুন, বা <b>Max</b> চাপুন। কত সুদ পাবেন সেটা নিচে দেখাবে।</li>
+  <li><b>Supply</b> চাপুন। MetaMask দুইবার জিজ্ঞেস করবে: প্রথমে <b>Approve</b>, তারপর <b>Deposit</b>। ভুল network-এ থাকলে সাইট নিজেই বদলে নেয়।</li>
+  <li>টাকা তুলতে: Portfolio → <b>Your savings</b> → <b>Withdraw</b> (কিছুটা) বা <b>Withdraw all</b> (পুরোটা)।</li>
+</ol>
+
+<div class="page2"></div>
+
+<h2>Fixed Yield: নির্দিষ্ট সুদ</h2>
+<ul>
+  <li>Supply করার মুহূর্তে rate lock হয়ে যায়। পরে rate বদলালেও আপনার টাকায় প্রভাব পড়ে না।</li>
+  <li>Popup-এ দেখায় <b>maturity date</b> (মেয়াদ শেষের তারিখ) আর সেদিন মোট কত পাবেন। যেমন ৫০০ দিলে ৫.১০% হারে এক বছরে ৫২৫.৫০।</li>
+  <li>মেয়াদ শেষে Portfolio-তে <b>Claim</b> চাপলে মূল টাকা আর সুদ দুটোই পাবেন।</li>
+  <li>আগে তুলতে চাইলে <b>Exit early</b>। তখন শুধু যা দিয়েছিলেন সেটা ফেরত পাবেন, সুদ পাবেন না।</li>
+</ul>
+
+<h2>আপনার টাকা কতটা নিরাপদ</h2>
+<ul>
+  <li>Vault-এ রাখা টাকা কেউ নিতে পারে না, এমনকি সাইটের মালিকও না। আপনি যেকোনো সময় নিজের টাকা তুলতে পারবেন।</li>
+  <li>সুদ আসে মালিকের জমা রাখা reserve থেকে। Reserve শেষ হলে সুদ বাড়া থামে, কিন্তু আপনার টাকা নিরাপদ থাকে।</li>
+  <li>কোনো লেনদেন ব্যর্থ হবে কিনা সাইট আগে থেকে পরীক্ষা করে। ব্যর্থ হলে MetaMask খোলার আগেই কারণ জানিয়ে দেয়, তাই gas খরচ হয় না।</li>
+</ul>
+
+<h2>Admin panel</h2>
+<p>সাইটের ঠিকানার শেষে <code>/admin</code> লিখে email আর password দিয়ে login করুন। পাঁচবার ভুল password দিলে ১৫ মিনিট account বন্ধ থাকে।</p>
+<table>
+  <tr><td>Coins and tokens</td><td>সাইটে কোন coin দেখাবে সেটা যোগ, বদল, লুকানো বা মোছা যায়। দাম, APY, logo সবই এখান থেকে ঠিক করা যায়।</td></tr>
+  <tr><td>Networks</td><td>নতুন blockchain network যোগ করা যায়: নাম, RPC link, chain ID আর coin-এর নাম দিন। ভুল chain ID দিলে সাইট নিজেই ধরে ফেলে।</td></tr>
+  <tr><td>Vaults</td><td>নিজের MetaMask দিয়ে নতুন vault বানানো যায়, Savings বা Fixed yield। পরে <b>Manage</b> থেকে reserve-এ টাকা দেওয়া, rate বদলানো আর deposit বন্ধ করা যায়।</td></tr>
+  <tr><td>CMS</td><td>প্রতিটা পেজের লেখা, ছবির কার্ড, link আর table বদলানো যায়। কোনো অংশ লুকানো বা আগের লেখায় ফেরত নেওয়াও যায়।</td></tr>
+</table>
+<p>Admin যা বদলায় তা ১৫ সেকেন্ডের মধ্যে সব ভিজিটরের সাইটে দেখা যায়, page refresh লাগে না।</p>
+
+<div class="note">
+  <b>জেনে রাখুন:</b> এখন সাইটটা Sepolia testnet-এ চলছে। mUSD আর testnet coin-এর কোনো আসল মূল্য নেই, শুধু পরীক্ষার জন্য। কোড GitHub-এ আছে (VaultStake-M)। সেখানে নতুন কোড push করলে Railway সাইটটা নিজে থেকেই update করে।
+</div>
+
+<footer>Mosswire · সমস্যা হলে MetaMask-এর network আর balance দেখুন, তারপর page refresh করে আবার চেষ্টা করুন।</footer>
+</body>
+</html>

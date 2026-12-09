@@ -88,8 +88,13 @@ button, input, select { font: inherit; color: inherit; }
 /* ═════════ Logo, switch ═════════ */
 .brand { text-decoration: none; display: inline-flex; }
 .logo { display: inline-flex; align-items: center; gap: 0.55rem; }
-.logo svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(var(--glow)); }
-.logo svg { filter: none; }
+.logo-mark { width: 30px; height: 30px; flex: none; }
+.logo-mark .lm-cell { fill: var(--accent); stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+.logo-mark .lm-m { fill: none; stroke: var(--logo-ink, #111); stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+.logo-mark .lm-node { fill: var(--logo-ink, #111); }
+[data-theme='light'] .logo-mark { --logo-ink: #ffe500; }
+.logo:hover .lm-node { transform: scale(1.25); transform-origin: 16px 17.5px; transition: transform 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .logo:hover .lm-node { transform: none; } }
 .logo-word { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; }
 .theme-switch { display: inline-flex; align-items: center; gap: 0.5rem; background: none; border: 0; cursor: pointer; color: var(--muted); font-size: 0.82rem; padding: 0.3rem; }
 .theme-switch:hover { color: var(--text); }
