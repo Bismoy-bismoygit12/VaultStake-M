@@ -131,6 +131,14 @@ async function main() {
         [v.name, v.chainId, v.address, v.assetAddress, v.assetSymbol, v.assetDecimals, v.shareSymbol, v.faucet, v.enabled, v.kind, v.maturity])
   }
 
+  // Vaults deployed on-chain whose save to the site failed: add each once, unless that coin already has a vault there.
+  for (const v of starter.ensureVaults ?? []) {
+    const { rows: have } = await pool.query(`select 1 from ${SCHEMA}.vaults where chain_id = $1 and upper(asset_symbol) = upper($2) and kind <> 'fixed'`, [v.chainId, v.assetSymbol])
+    if (!have.length)
+      await pool.query(`insert into ${SCHEMA}.vaults (name, chain_id, address, asset_address, asset_symbol, asset_decimals, share_symbol, faucet, enabled, kind, maturity) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict (chain_id, address) do nothing`,
+        [v.name, v.chainId, v.address, v.assetAddress, v.assetSymbol, v.assetDecimals, v.shareSymbol, v.faucet, v.enabled, v.kind, v.maturity])
+  }
+
   const a = await pool.query(`select count(*)::int as n from ${SCHEMA}.assets`)
   if (a.rows[0].n === 0) {
     for (const [i, r] of seedAssets.entries()) {

@@ -302,7 +302,7 @@ const vaultBody = z.object({
   enabled: z.boolean().default(true),
   kind: z.enum(['savings', 'fixed', 'native']).default('savings'),
   maturity: z.string().datetime().nullish(),
-}).refine(v => v.kind === 'savings' || !!v.maturity, { message: 'A fixed vault needs its maturity date', path: ['maturity'] })
+}).refine(v => v.kind !== 'fixed' || !!v.maturity, { message: 'A fixed vault needs its maturity date', path: ['maturity'] })
 
 app.get('/api/vaults', async (_req, res) => {
   const { rows } = await q(`select ${vaultCols} from vaults where enabled order by created_at`)

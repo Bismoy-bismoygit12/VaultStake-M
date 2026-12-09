@@ -26,5 +26,20 @@
       "kind": "savings",
       "maturity": null
     }
+  ],
+  "ensureVaults": [
+    {
+      "name": "ETH Staking",
+      "chainId": 11155111,
+      "address": "0x25f0B07c4c6c362D2154Ef52C35614D64703db41",
+      "assetAddress": "0x0000000000000000000000000000000000000000",
+      "assetSymbol": "ETH",
+      "assetDecimals": 18,
+      "shareSymbol": "smETH",
+      "faucet": false,
+      "enabled": true,
+      "kind": "native",
+      "maturity": null
+    }
   ]
 }
