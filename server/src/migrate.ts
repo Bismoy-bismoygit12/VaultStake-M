@@ -108,9 +108,13 @@ async function main() {
   if (rows[0].n === 0) {
     const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
     const password = process.env.ADMIN_PASSWORD
-    if (!email || !password || password.length < 10) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (10+ chars) in server/.env')
-    await pool.query(`insert into ${SCHEMA}.admins (email, password_hash) values ($1, $2)`, [email, await bcrypt.hash(password, 12)])
-    console.log(`Created admin ${email}`)
+    if (!email || !password || password.length < 10) {
+      // The site still runs; the admin panel stays locked until these are set and the service restarts.
+      console.warn('No admin yet: set ADMIN_EMAIL and ADMIN_PASSWORD (10+ chars), then restart to create one.')
+    } else {
+      await pool.query(`insert into ${SCHEMA}.admins (email, password_hash) values ($1, $2)`, [email, await bcrypt.hash(password, 12)])
+      console.log(`Created admin ${email}`)
+    }
   }
 
   const a = await pool.query(`select count(*)::int as n from ${SCHEMA}.assets`)
