@@ -914,3 +914,10 @@ h1, h2, h3, h4, .stat-value, .logo-word { letter-spacing: -0.035em; }
 .prose-page p { line-height: 1.65; margin: 0 0 0.9rem; }
 .prose-page a { text-decoration: underline; }
 body { padding-bottom: 44px; }
+
+/* Calm visuals: no spinning or floating coins, only hover transitions */
+.float, .spark, .hero-hex { animation: none !important; }
+.mcoin-bob, .mcoin-body, .mcoin-shine, .mcoin-halo { animation: none !important; }
+.still-coin { position: relative; display: grid; place-items: center; width: min(100%, 20rem); aspect-ratio: 1; margin: 0 auto; }
+.still-coin-glow { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%); }
+.still-coin-face { position: relative; width: 62%; height: auto; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }

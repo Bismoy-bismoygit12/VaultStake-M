@@ -1,5 +1,4 @@
-import { useCallback, useId, useState, type ReactNode } from 'react'
-import { Coin3D } from './Coin3D'
+import { useId, type ReactNode } from 'react'
 
 // Original illustrations for Mosswire, drawn in SVG and coloured from theme variables.
 
@@ -37,14 +36,10 @@ export function Coin({ glyph, tone = 'a', className = '' }: { glyph: Glyph; tone
 }
 
 export function HeroArt() {
-  // 3D orbit of coins; the flat illustration is the fallback while it loads or if WebGL is missing.
-  const [mode, setMode] = useState<'loading' | 'gl' | 'css'>('loading')
-  const ready = useCallback(() => setMode('gl'), [])
-  const fail = useCallback(() => setMode('css'), [])
+  // A still illustration: three coins over two glass cards.
   return (
-    <div className={`hero-art is-${mode}`} aria-hidden="true">
+    <div className="hero-art is-css" aria-hidden="true">
       <div className="hero-hex" />
-      {mode !== 'css' && <Coin3D variant="orbit" onReady={ready} onFail={fail} />}
       <div className="hero-flat">
       <div className="slab slab-1" />
       <div className="slab slab-2"><div className="slab-grid" /></div>
@@ -131,31 +126,12 @@ export function MossCoinFace({ legend = 'MOSSWIRE · STAKE · GOVERN · EARN · 
   )
 }
 
-/** A 3D MOSS coin that turns on its axis and floats, built from CSS layers (faces + stacked edge). */
+/** The MOSS coin, standing still with a soft glow (same flat style as the homepage coins). */
 export function SpinningCoin() {
-  const layers = 14
-  // Real 3D (WebGL) when the device can do it; the CSS coin shows while it loads and if it can't.
-  const [mode, setMode] = useState<'loading' | 'gl' | 'css'>('loading')
-  const ready = useCallback(() => setMode('gl'), [])
-  const fail = useCallback(() => setMode('css'), [])
   return (
-    <div className={`spin-coin is-${mode}`} aria-hidden="true">
-      <div className="spin-coin-glow" />
-      {mode !== 'css' && <Coin3D onReady={ready} onFail={fail} />}
-      <div className="spin-coin-bob">
-        <div className="spin-coin-body">
-          {Array.from({ length: layers }).map((_, i) => (
-            <span key={i} className="spin-coin-edge" style={{ ['--z' as string]: `${(i - (layers - 1) / 2) * 1.5}px` }} />
-          ))}
-          {(['front', 'back'] as const).map(side => (
-            <div key={side} className={`spin-coin-face ${side}`}>
-              <MossCoinFace />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="spin-coin-shadow" />
-      <span className="spin-coin-spark k1" /><span className="spin-coin-spark k2" /><span className="spin-coin-spark k3" /><span className="spin-coin-spark k4" />
+    <div className="still-coin" aria-hidden="true">
+      <div className="still-coin-glow" />
+      <Coin glyph="moss" tone="a" className="still-coin-face" />
     </div>
   )
 }
