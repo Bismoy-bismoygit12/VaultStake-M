@@ -5,9 +5,10 @@ import { ApiError } from '../api'
 import { TokenGlyph } from '../components/TokenGlyph'
 import { fmtAmount } from '../balances'
 import { shortAddr } from '../wallet'
-import { chains } from '../wagmi'
+import { chains, testnetIds } from '../wagmi'
+import { useSection } from '../cms/content'
 import {
-  addrLink, chainName, deployFixedVault, deployTestUsd, deployVault, fmtDate, readToken, setDepositsOpen, setRate, topUp, txError,
+  NATIVE, addrLink, chainName, deployEthVault, deployFixedVault, deployTestUsd, deployVault, fmtDate, readToken, setDepositsOpen, setRate, topUp, txError,
   useAdminVaults, useDeleteVault, useRegisterVault, useUpdateVault, useVaultState, type Vault,
 } from '../vaults'
 
@@ -64,6 +65,7 @@ export function AdminVaultsPage() {
         </table>
       </div>
 
+      <SetupEarn vaults={vaults} onDone={say} />
       <DeployVault onDone={say} />
     </>
   )
@@ -189,6 +191,96 @@ function DeployVault({ onDone }: { onDone: (m: string) => void }) {
       <button className="btn btn-primary" disabled={!acc.address || !validAsset || !name || (kind === 'savings' && !symbol) || !maturityOk || rate === '' || +rate > 50 || !!busy} onClick={make}>
         {busy === 'vault' ? 'Confirm in wallet…' : busy === 'save' ? 'Saving…' : !acc.address ? 'Connect a wallet to deploy' : kind === 'fixed' ? 'Deploy fixed vault' : 'Deploy vault'}
       </button>
+    </section>
+  )
+}
+
+type EarnRowDef = { name: string; action: string; symbol: string; rate?: number | null }
+
+/**
+ * One button that makes every coin in the Earn table usable on a testnet: for each token without a vault it deploys
+ * a valueless test token with a faucet and a savings vault, then funds the interest reserve. The network's own coin
+ * (ETH on Sepolia) gets an ETH vault instead, funded with a little real testnet ETH. Every step is signed in your wallet.
+ */
+function SetupEarn({ vaults, onDone }: { vaults: Vault[]; onDone: (m: string) => void }) {
+  const acc = useAccount()
+  const register = useRegisterVault()
+  const table = useSection<{ rows: EarnRowDef[] }>('earn', 'opportunities')
+  const testnets = chains.filter(c => testnetIds.has(c.id))
+  const [chainId, setChainId] = useState(11155111)
+  const [ethReserve, setEthReserve] = useState('0.02')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [err, setErr] = useState('')
+  const chain = chains.find(c => c.id === chainId)
+  const nativeSym = chain?.nativeCurrency.symbol.toUpperCase() ?? 'ETH'
+  // One entry per token the table supplies, with the first row's name and rate.
+  const coins = [...new Map((table.rows ?? []).map(r => {
+    const sym = (r.action.split(' ')[1] || r.symbol || '').trim()
+    return [sym.toUpperCase(), { sym, name: r.name, rate: r.rate ?? 4 }] as const
+  }).filter(([k]) => k && k !== 'MUSD')).values()]
+  const has = (sym: string) => vaults.some(v => v.chainId === chainId && v.kind !== 'fixed' && v.assetSymbol.toUpperCase() === sym.toUpperCase())
+  const todo = coins.filter(c => !has(c.sym))
+
+  const run = async () => {
+    setErr('')
+    for (const c of todo) {
+      const isNative = c.sym.toUpperCase() === nativeSym
+      const rate = Math.min(Math.max(c.rate, 0), 50)
+      try {
+        if (isNative) {
+          setBusy(`${c.sym}: deploy the vault (1 of 2)…`)
+          const address = await deployEthVault(chainId, c.name, `sm${c.sym}`, rate)
+          const v = await register.mutateAsync({ name: c.name, chainId, address, assetAddress: NATIVE, assetSymbol: nativeSym, assetDecimals: 18, shareSymbol: `sm${c.sym}`, faucet: false, enabled: true, kind: 'native', maturity: null })
+          if (+ethReserve > 0) { setBusy(`${c.sym}: send ${ethReserve} ${nativeSym} to the interest reserve (2 of 2)…`); await topUp(v, ethReserve) }
+        } else {
+          setBusy(`${c.sym}: deploy test ${c.sym} with a faucet (1 of 3)…`)
+          const token = await deployTestUsd(chainId, `${c.sym} (test)`, c.sym)
+          setBusy(`${c.sym}: deploy the vault (2 of 3)…`)
+          const address = await deployVault(chainId, token, c.name, `sm${c.sym}`, rate)
+          const v = await register.mutateAsync({ name: c.name, chainId, address, assetAddress: token, assetSymbol: c.sym, assetDecimals: 18, shareSymbol: `sm${c.sym}`, faucet: true, enabled: true, kind: 'savings', maturity: null })
+          setBusy(`${c.sym}: fund the interest reserve with 10,000 test ${c.sym} (3 of 3)…`)
+          await topUp(v, '10000')
+        }
+      } catch (e) {
+        setErr(`${c.sym} stopped: ${txError(e)} Press the button again to carry on from here.`)
+        setBusy(null)
+        return
+      }
+    }
+    setBusy(null)
+    onDone('Every Earn coin now has a live vault.')
+  }
+
+  return (
+    <section className="vault-setup glass">
+      <h2>Make every Earn coin live</h2>
+      <p className="muted">
+        Gives each coin in the Earn table its own vault on a testnet, so Supply and Withdraw work for all of them.
+        Tokens get a free test version with a faucet (1,000 an hour, no value) and a reserve of 10,000 to pay interest.
+        {' '}{nativeSym} uses real testnet {nativeSym}, with a small reserve from your wallet. Your wallet signs every step.
+      </p>
+      <div className="form-grid">
+        <label className="field"><span>Network</span>
+          <select value={chainId} onChange={e => setChainId(+e.target.value)} disabled={!!busy}>
+            {testnets.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+        <label className="field"><span>{nativeSym} for the interest reserve</span><input inputMode="decimal" value={ethReserve} onChange={e => setEthReserve(e.target.value)} disabled={!!busy} /></label>
+      </div>
+      <ul className="setup-list">
+        {coins.map(c => (
+          <li key={c.sym}>
+            <TokenGlyph symbol={c.sym} />
+            <span><b>{c.sym}</b> <small className="muted">{c.name} · {c.rate}%</small></span>
+            {has(c.sym) ? <span className="badge ok">Live</span> : <span className="badge">{c.sym.toUpperCase() === nativeSym ? '2 steps' : '3 steps'}</span>}
+          </li>
+        ))}
+      </ul>
+      {err && <p className="form-error" role="alert">{err}</p>}
+      <button className="btn btn-primary" disabled={!acc.address || !todo.length || !!busy} onClick={run}>
+        {busy ?? (!acc.address ? 'Connect your wallet above first' : todo.length ? `Set up ${todo.length} coin${todo.length === 1 ? '' : 's'} on ${chain?.name}` : 'All coins are live')}
+      </button>
+      {!!todo.length && !busy && <p className="muted small-note">About {todo.reduce((n, c) => n + (c.sym.toUpperCase() === nativeSym ? 2 : 3), 0)} wallet confirmations in a row. You can stop and resume any time.</p>}
     </section>
   )
 }

@@ -300,7 +300,7 @@ const vaultBody = z.object({
   shareSymbol: z.string().trim().min(1).max(12),
   faucet: z.boolean().default(false),
   enabled: z.boolean().default(true),
-  kind: z.enum(['savings', 'fixed']).default('savings'),
+  kind: z.enum(['savings', 'fixed', 'native']).default('savings'),
   maturity: z.string().datetime().nullish(),
 }).refine(v => v.kind === 'savings' || !!v.maturity, { message: 'A fixed vault needs its maturity date', path: ['maturity'] })
 

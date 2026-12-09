@@ -10,11 +10,11 @@ import { RiskBar } from './AppLayout'
 import { addTokenToWallet, chainName, deposit, fixedDeposit, fixedQuote, fmtDate, takeFaucet, txError, txLink, usePosition, usePublicVaults, useVaultState, type Vault } from '../vaults'
 
 /** The vault an Earn row supplies into: same token, preferring the row's network, then the wallet's. */
-function pickVault(vaults: Vault[], opp: Opportunity | null, walletChain?: number): Vault | null {
+export function pickVault(vaults: Vault[], opp: Opportunity | null, walletChain?: number): Vault | null {
   if (!opp) return null
   // The Fixed Yield card supplies into a fixed vault; everything else into a savings vault.
-  const kind = opp.id === 'fix' ? 'fixed' : 'savings'
-  vaults = vaults.filter(v => v.kind === kind)
+  const fixed = opp.id === 'fix'
+  vaults = vaults.filter(v => fixed ? v.kind === 'fixed' : v.kind !== 'fixed')
   const sym = (opp.action.split(' ')[1] || opp.symbol || '').toUpperCase()
   const same = vaults.filter(v => v.assetSymbol.toUpperCase() === sym)
   return same.find(v => v.chainId === networkChainId[opp.network]) ?? same.find(v => v.chainId === walletChain) ?? same[0] ?? null
@@ -121,7 +121,7 @@ export function SupplyDialog({ opp, onClose }: { opp: Opportunity | null; onClos
           {vault?.faucet && me && pos.data && (pos.data.faucetAt > Date.now()
             ? <p className="muted small-note">This is a test vault. More free test {vault.assetSymbol} in {Math.max(1, Math.ceil((pos.data.faucetAt - Date.now()) / 60000))} min.</p>
             : <p className="muted small-note">This is a test vault. <button type="button" className="link-btn" disabled={!!step} onClick={faucet}>Get 1,000 free test {vault.assetSymbol}</button> to try it.</p>)}
-          {vault && me && <p className="muted small-note">{tokenMsg || `Don't see ${vault.assetSymbol} in MetaMask?`} <button type="button" className="link-btn" onClick={addToken}>Add {vault.assetSymbol} to MetaMask</button></p>}
+          {vault && me && vault.kind !== 'native' && <p className="muted small-note">{tokenMsg || `Don't see ${vault.assetSymbol} in MetaMask?`} <button type="button" className="link-btn" onClick={addToken}>Add {vault.assetSymbol} to MetaMask</button></p>}
           {fixed && <p className="muted small-note">The rate is locked for this deposit. Leaving before the maturity date gives back what you put in, without the interest.</p>}
           {closed && <p className="muted small-note">This vault isn't taking new deposits right now.</p>}
           {err && <p className="form-error" role="alert">{err}</p>}

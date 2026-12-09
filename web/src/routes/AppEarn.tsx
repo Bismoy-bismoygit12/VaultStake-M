@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react'
 import { PageIntro, RiskBar } from '../components/AppLayout'
 import { Coin } from '../components/Art'
 import { SupplyDialog } from '../components/SupplyDialog'
-import { fmtDate, usePublicVaults, useVaultState } from '../vaults'
+import { chainName, fmtDate, usePosition, usePublicVaults, useVaultState, type Vault } from '../vaults'
+import { pickVault } from '../components/SupplyDialog'
+import { useWallet } from '../wallet'
+import { fmtAmount } from '../balances'
 import { TokenGlyph } from '../components/TokenGlyph'
 import { Reveal } from '../motion'
 import { compactUsd, type Opportunity, type Risk } from '../data'
@@ -83,17 +86,7 @@ export function AppEarnPage() {
               <tr><th>Token</th><th className="hide-sm">Network</th><th className="hide-xs">Risk profile</th><th className="r">Rate</th><th className="r hide-sm">30D rate</th><th className="r">TVL</th><th className="r hide-sm">My position</th></tr>
             </thead>
             <tbody>
-              {rows.map(o => (
-                <tr key={o.id} tabIndex={0} onClick={() => setOpen(o)} onKeyDown={e => e.key === 'Enter' && setOpen(o)}>
-                  <td><span className="tok"><TokenGlyph symbol={o.symbol} logo={o.logo} /><span><b>{o.name}</b><small>{o.action}</small></span></span></td>
-                  <td className="hide-sm"><span className="net-dot" title={o.network}>{o.network[0]}</span></td>
-                  <td className="hide-xs"><RiskBar level={asRisk(o.risk)} /></td>
-                  <td className="r num">{o.rate == null ? '–' : o.rate.toFixed(2) + '%'}</td>
-                  <td className="r num hide-sm">{o.rate30 == null ? '–' : o.rate30.toFixed(2) + '%'}</td>
-                  <td className="r num">{compactUsd(o.tvl)}</td>
-                  <td className="r hide-sm muted">–</td>
-                </tr>
-              ))}
+              {rows.map(o => <EarnRow key={o.id} o={o} vaults={vaults} onOpen={setOpen} />)}
             </tbody>
           </table>
           {!rows.length && <p className="t-empty">Nothing matches these filters. Clear the risk filter to see every opportunity.</p>}
@@ -101,5 +94,30 @@ export function AppEarnPage() {
       </section>}
       <SupplyDialog opp={open} onClose={() => setOpen(null)} />
     </div>
+  )
+}
+
+/**
+ * One Earn row. When a vault on-chain matches its token, the row shows that vault's live rate,
+ * how much is supplied in it, and the connected wallet's position; otherwise the CMS figures.
+ */
+function EarnRow({ o, vaults, onOpen }: { o: Opportunity; vaults: Vault[]; onOpen: (o: Opportunity) => void }) {
+  const w = useWallet()
+  const me = w.status === 'connected' ? w.address ?? null : null
+  const v = pickVault(vaults, o, w.chainId)
+  const live = useVaultState(v).data
+  const pos = usePosition(v, me).data
+  const sym = v?.assetSymbol ?? o.symbol
+  const rate = live ? live.rateBps / 100 : o.rate
+  return (
+    <tr tabIndex={0} onClick={() => onOpen({ ...o, rate })} onKeyDown={e => e.key === 'Enter' && onOpen({ ...o, rate })}>
+      <td><span className="tok"><TokenGlyph symbol={o.symbol} logo={o.logo} /><span><b>{o.name}</b><small>{o.action}{v ? <span className="live-tag" title={`Live vault on ${chainName(v.chainId)}`}>Live</span> : null}</small></span></span></td>
+      <td className="hide-sm"><span className="net-dot" title={v ? chainName(v.chainId) : o.network}>{(v ? chainName(v.chainId) : o.network)[0]}</span></td>
+      <td className="hide-xs"><RiskBar level={o.risk} /></td>
+      <td className="r num">{rate == null ? '–' : rate.toFixed(2) + '%'}</td>
+      <td className="r num hide-sm">{v ? '–' : o.rate30 == null ? '–' : o.rate30.toFixed(2) + '%'}</td>
+      <td className="r num">{v ? (live ? `${fmtAmount(live.totalAssets)} ${sym}` : '…') : compactUsd(o.tvl)}</td>
+      <td className="r num hide-sm">{v && pos && pos.worth > 0 ? `${fmtAmount(pos.worth)} ${sym}` : <span className="muted">–</span>}</td>
+    </tr>
   )
 }

@@ -82,7 +82,7 @@ create table if not exists vaults (
 
 alter table vaults add column if not exists kind text not null default 'savings';
 alter table vaults drop constraint if exists vault_kind;
-alter table vaults add constraint vault_kind check (kind in ('savings', 'fixed'));
+alter table vaults add constraint vault_kind check (kind in ('savings', 'fixed', 'native'));
 alter table vaults add column if not exists maturity timestamptz;
 
 create table if not exists content (

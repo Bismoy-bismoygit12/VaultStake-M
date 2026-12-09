@@ -250,7 +250,7 @@ function FixedCard({ v, me }: { v: Vault; me: `0x${string}` }) {
 
 /** One button per test token the vaults use, so it shows up in MetaMask's token list. */
 function AddTokens({ vaults }: { vaults: Vault[] }) {
-  const tokens = [...new Map(vaults.map(v => [`${v.chainId}:${v.assetAddress.toLowerCase()}`, v])).values()]
+  const tokens = [...new Map(vaults.filter(v => v.kind !== 'native').map(v => [`${v.chainId}:${v.assetAddress.toLowerCase()}`, v])).values()]
   const [msg, setMsg] = useState('')
   // /app/portfolio?addToken=mUSD opens the wallet's "add token" prompt by itself once the wallet is connected.
   const asked = useRef(false)

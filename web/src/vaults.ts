@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { erc20Abi, formatUnits, parseUnits, type Hash } from 'viem'
-import { deployContract, readContract, simulateContract, watchAsset, switchChain, waitForTransactionReceipt, writeContract as sendTx, getAccount } from 'wagmi/actions'
+import { deployContract, getBalance, readContract, sendTransaction, simulateContract, watchAsset, switchChain, waitForTransactionReceipt, writeContract as sendTx, getAccount } from 'wagmi/actions'
 import { api } from './api'
-import { FixedVault, MossVault, TestUSD } from './contracts.gen'
+import { FixedVault, MossEthVault, MossVault, TestUSD } from './contracts.gen'
 import { chains, wagmiConfig , testnetIds } from './wagmi'
 
 /** A MossVault deployed from Admin → Vaults. */
@@ -11,14 +11,17 @@ export interface Vault {
   assetAddress: `0x${string}`; assetSymbol: string; assetDecimals: number; shareSymbol: string
   faucet: boolean; enabled: boolean
   /** savings: variable rate, withdraw any time. fixed: rate locked at supply, paid at `maturity`. */
-  kind: 'savings' | 'fixed'; maturity: string | null
+  kind: 'savings' | 'fixed' | 'native'; maturity: string | null
 }
 export type VaultInput = Omit<Vault, 'id'>
 
 export const vaultAbi = MossVault.abi
 export const testUsdAbi = TestUSD.abi
 export const fixedAbi = FixedVault.abi
-const abiOf = (v: Vault) => (v.kind === 'fixed' ? fixedAbi : vaultAbi)
+export const ethVaultAbi = MossEthVault.abi
+/** Vault for the network's own coin (ETH on Sepolia): no token address, no approve step. */
+export const NATIVE = '0x0000000000000000000000000000000000000000' as const
+const abiOf = (v: Vault) => (v.kind === 'fixed' ? fixedAbi : v.kind === 'native' ? ethVaultAbi : vaultAbi) as typeof vaultAbi
 export const fmtDate = (iso: string | number) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export const chainName = (id: number) => chains.find(c => c.id === id)?.name ?? `chain ${id}`
@@ -86,9 +89,9 @@ export function usePosition(v: Vault | null, account: `0x${string}` | null) {
       const c = { chainId: v!.chainId as 1 }
       const shares = v!.kind === 'fixed' ? 0n : await readContract(wagmiConfig, { ...c, address: v!.address, abi: vaultAbi, functionName: 'balanceOf', args: [account!] }) as bigint
       const [worth, wallet, allowance, lastFaucet] = await Promise.all([
-        shares ? readContract(wagmiConfig, { ...c, address: v!.address, abi: vaultAbi, functionName: 'convertToAssets', args: [shares] }) as Promise<bigint> : Promise.resolve(0n),
-        readContract(wagmiConfig, { ...c, address: v!.assetAddress, abi: erc20Abi, functionName: 'balanceOf', args: [account!] }),
-        readContract(wagmiConfig, { ...c, address: v!.assetAddress, abi: erc20Abi, functionName: 'allowance', args: [account!, v!.address] }),
+        shares ? readContract(wagmiConfig, { ...c, address: v!.address, abi: abiOf(v!), functionName: 'convertToAssets', args: [shares] }) as Promise<bigint> : Promise.resolve(0n),
+        v!.kind === 'native' ? getBalance(wagmiConfig, { ...c, address: account! }).then(b => b.value) : readContract(wagmiConfig, { ...c, address: v!.assetAddress, abi: erc20Abi, functionName: 'balanceOf', args: [account!] }),
+        v!.kind === 'native' ? Promise.resolve(2n ** 255n) : readContract(wagmiConfig, { ...c, address: v!.assetAddress, abi: erc20Abi, functionName: 'allowance', args: [account!, v!.address] }),
         v!.faucet ? readContract(wagmiConfig, { ...c, address: v!.assetAddress, abi: testUsdAbi, functionName: 'lastFaucet', args: [account!] }) as Promise<bigint> : Promise.resolve(0n),
       ])
       const n = (x: bigint) => Number(formatUnits(x, v!.assetDecimals))
@@ -123,6 +126,13 @@ async function confirm(chainId: number, hash: Hash) {
 export async function deposit(v: Vault, amount: string, onStep: (s: string) => void) {
   const me = await onChain(v.chainId)
   const assets = parseUnits(amount, v.assetDecimals)
+  if (v.kind === 'native') {
+    onStep('Confirm the deposit in your wallet…')
+    const h = await writeContract(wagmiConfig, { address: v.address, abi: ethVaultAbi, functionName: 'deposit', args: [me], value: assets, chainId: v.chainId as 1 })
+    onStep('Waiting for the network…')
+    await confirm(v.chainId, h)
+    return h
+  }
   const allowance = await readContract(wagmiConfig, { address: v.assetAddress, abi: erc20Abi, functionName: 'allowance', args: [me, v.address], chainId: v.chainId as 1 })
   if (allowance < assets) {
     onStep(`Approve ${v.assetSymbol} in your wallet…`)
@@ -141,10 +151,10 @@ export async function withdraw(v: Vault, amount: string, all: boolean, onStep: (
   onStep('Confirm the withdrawal in your wallet…')
   let hash: Hash
   if (all) {
-    const shares = await readContract(wagmiConfig, { address: v.address, abi: vaultAbi, functionName: 'balanceOf', args: [me], chainId: v.chainId as 1 }) as bigint
-    hash = await writeContract(wagmiConfig, { address: v.address, abi: vaultAbi, functionName: 'redeem', args: [shares, me, me], chainId: v.chainId as 1 })
+    const shares = await readContract(wagmiConfig, { address: v.address, abi: abiOf(v), functionName: 'balanceOf', args: [me], chainId: v.chainId as 1 }) as bigint
+    hash = await writeContract(wagmiConfig, { address: v.address, abi: abiOf(v), functionName: 'redeem', args: [shares, me, me], chainId: v.chainId as 1 })
   } else {
-    hash = await writeContract(wagmiConfig, { address: v.address, abi: vaultAbi, functionName: 'withdraw', args: [parseUnits(amount, v.assetDecimals), me, me], chainId: v.chainId as 1 })
+    hash = await writeContract(wagmiConfig, { address: v.address, abi: abiOf(v), functionName: 'withdraw', args: [parseUnits(amount, v.assetDecimals), me, me], chainId: v.chainId as 1 })
   }
   onStep('Waiting for the network…')
   await confirm(v.chainId, hash)
@@ -160,9 +170,9 @@ export async function takeFaucet(v: Vault) {
 }
 
 // ── Admin: deploy and manage
-export async function deployTestUsd(chainId: number) {
+export async function deployTestUsd(chainId: number, name = 'Moss USD (test)', symbol = 'mUSD') {
   const me = await onChain(chainId)
-  const hash = await deployContract(wagmiConfig, { abi: TestUSD.abi, bytecode: TestUSD.bytecode as `0x${string}`, args: ['Moss USD (test)', 'mUSD', me], chainId: chainId as 1 })
+  const hash = await deployContract(wagmiConfig, { abi: TestUSD.abi, bytecode: TestUSD.bytecode as `0x${string}`, args: [name, symbol, me], chainId: chainId as 1 })
   return (await confirm(chainId, hash)).contractAddress!
 }
 
@@ -171,6 +181,16 @@ export async function deployVault(chainId: number, asset: `0x${string}`, name: s
   const hash = await deployContract(wagmiConfig, {
     abi: MossVault.abi, bytecode: MossVault.bytecode as `0x${string}`, chainId: chainId as 1,
     args: [asset, name, symbol, BigInt(Math.round(ratePct * 100)), me],
+  })
+  return (await confirm(chainId, hash)).contractAddress!
+}
+
+/** A savings vault for the network's own coin (ETH on Sepolia). */
+export async function deployEthVault(chainId: number, name: string, symbol: string, ratePct: number) {
+  const me = await onChain(chainId)
+  const hash = await deployContract(wagmiConfig, {
+    abi: MossEthVault.abi, bytecode: MossEthVault.bytecode as `0x${string}`, chainId: chainId as 1,
+    args: [name, symbol, BigInt(Math.round(ratePct * 100)), me],
   })
   return (await confirm(chainId, hash)).contractAddress!
 }
@@ -193,7 +213,9 @@ export async function setDepositsOpen(v: Vault, open: boolean) {
 export async function topUp(v: Vault, amount: string) {
   const me = await onChain(v.chainId)
   const value = parseUnits(amount, v.assetDecimals)
-  const hash = v.faucet
+  const hash = v.kind === 'native'
+    ? await sendTransaction(wagmiConfig, { to: v.address, value, chainId: v.chainId as 1 })
+    : v.faucet
     ? await writeContract(wagmiConfig, { address: v.assetAddress, abi: testUsdAbi, functionName: 'mint', args: [v.address, value], chainId: v.chainId as 1 })
     : await writeContract(wagmiConfig, { address: v.assetAddress, abi: erc20Abi, functionName: 'transfer', args: [v.address, value], chainId: v.chainId as 1 })
   void me
@@ -283,7 +305,7 @@ export async function addTokenToWallet(v: Vault) {
 
 /** Wallet balance of every token the vaults use (e.g. test mUSD on Sepolia), so Portfolio lists it. */
 export function useVaultTokenBalances(account: `0x${string}` | null | undefined, vaults: Vault[]) {
-  const tokens = [...new Map(vaults.map(v => [`${v.chainId}:${v.assetAddress.toLowerCase()}`, v])).values()]
+  const tokens = [...new Map(vaults.filter(v => v.kind !== 'native').map(v => [`${v.chainId}:${v.assetAddress.toLowerCase()}`, v])).values()]
   return useQuery({
     queryKey: ['vault-tokens', account, tokens.map(t => t.chainId + t.assetAddress).join()],
     enabled: !!account && tokens.length > 0,

@@ -141,7 +141,8 @@ Switching account or network in MetaMask updates Portfolio at once.
 
 - **MossVault** (savings): a standard ERC-4626 vault. Deposits earn a yearly rate the owner sets (max 50%), paid from a reserve the owner funds. When the reserve runs out, growth pauses and everyone can still withdraw what they put in plus what they earned. The owner can close new deposits; withdrawals always stay open.
 - **FixedVault** (fixed yield): the rate is locked when you supply and paid in full at the vault's maturity date. A deposit is accepted only when the free reserve already covers its interest, which is then set aside, so every promise is backed. Leaving early returns what you put in, without the interest.
-- **TestUSD**: a valueless test stablecoin (`mUSD`) with a faucet, 1,000 per address per hour.
+- **MossEthVault** (savings in the network's own coin): same rules as MossVault, but you supply and withdraw ETH directly, with no wrapping or approve step.
+- **TestUSD**: a valueless test token (`mUSD`) with a faucet, 1,000 per address per hour.
 
 In both vaults nobody, including the owner, can take depositors' money.
 
@@ -161,6 +162,12 @@ The site never holds a private key. Vaults are deployed from the admin's own Met
 2. Use an existing token address, or press **Deploy test mUSD** for a new faucet token.
 3. Pick **Savings** or **Fixed yield** (fixed needs a maturity date), set the name and rate, and deploy.
 4. **Manage** → add to the interest reserve. You can also change the rate or close deposits there.
+
+### Make every Earn coin live
+
+Admin → Vaults → **Make every Earn coin live** gives each token in the Earn table its own vault on the chosen testnet in one go. For each token it deploys a free test version with a faucet (1,000 an hour), a savings vault at the row's rate, and funds the interest reserve with 10,000 test tokens. The network's own coin (ETH on Sepolia) gets a MossEthVault funded with a little real testnet ETH. Your wallet signs each step; it skips coins that already have a vault, so you can stop and resume.
+
+Once a row has a vault, the Earn table shows it as **Live**, with the vault's on-chain rate, the total supplied, and your position.
 
 ### How visitors use them
 
