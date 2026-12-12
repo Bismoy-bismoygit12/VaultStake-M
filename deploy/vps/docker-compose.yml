@@ -1,0 +1,58 @@
+# Mosswire on a shared VPS.
+# - Own compose project name, network and volume, so nothing clashes with other sites.
+# - The app listens only on 127.0.0.1:${APP_PORT}; the VPS's existing reverse proxy
+#   (nginx / Caddy / Traefik) forwards the domain to it and handles HTTPS.
+# - PostgreSQL has no published port at all; only the app can reach it.
+#
+# Run from this folder:  docker compose --env-file .env up -d --build
+
+name: mosswire
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    image: mosswire-app:latest
+    container_name: mosswire-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DB_SCHEMA: mosswire
+      JWT_SECRET: ${JWT_SECRET}
+      WEB_ORIGIN: ${WEB_ORIGIN}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NODE_ENV: production
+      PORT: 5181
+    ports:
+      - "127.0.0.1:${APP_PORT:-5181}:5181"
+    networks: [internal]
+
+  db:
+    image: postgres:17-alpine
+    container_name: mosswire-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+networks:
+  internal:
+    name: mosswire_internal
+
+volumes:
+  pgdata:
+    name: mosswire_pgdata
