@@ -1,7 +1,7 @@
 import { AssetStrip } from '../components/AssetStrip'
 import { useState } from 'react'
 import { ArrowButton } from '../components/ArrowButton'
-import { ConvertArt, HeroArt, MetalCoin, ProductIcon, SpinningCoin } from '../components/Art'
+import { HeroArt, MetalCoin, ProductIcon, SpinningCoin } from '../components/Art'
 import { MatrixRain } from '../components/MatrixRain'
 import { CountUp, Reveal, ScrollWords } from '../motion'
 import { CmsLink, fill, formatValue, toNumber, useProtocol, useSection, type Protocol } from '../cms/content'
@@ -13,7 +13,7 @@ function Stat({ s, p }: { s: StatDef; p: Protocol }) {
   const label = fill(s.label, p)
   return (
     <div className="stat">
-      <span className="stat-label">{label} <i className="info" title={label}>i</i></span>
+      <span className="stat-label">{label}</span>
       <span className="stat-value">
         {s.prefix && <small className="pre">{fill(s.prefix, p)} </small>}
         {s.format === 'plain' ? fill(s.value, p) : <CountUp value={toNumber(s.value, p)} format={n => formatValue(n, s.format)} />}{s.suffix && <small> {fill(s.suffix, p)}</small>}
@@ -33,7 +33,7 @@ function ProductCard({ c, p, wide, delay = 0 }: { c: CardDef; p: Protocol; wide?
         <h3 className="p-name"><ProductIcon kind={icon(c.icon)} /> {fill(c.name, p)}</h3>
         <p className="p-title">{fill(c.title, p)}</p>
         <p className="p-text">{fill(c.text, p)}</p>
-        <div className="p-stats">{(c.stats ?? []).map((s, i) => <Stat key={i} s={s} p={p} />)}</div>
+        <div className="p-stats">{(c.stats ?? []).slice(0, 1).map((s, i) => <Stat key={i} s={s} p={p} />)}</div>
         <ArrowButton to={c.ctaHref} variant={wide ? 'solid' : 'glass'}>{fill(c.ctaLabel, p)}</ArrowButton>
       </div>
       {wide && (
@@ -51,9 +51,7 @@ export function LandingPage() {
   const hero = useSection('home', 'hero')
   const strip = useSection('home', 'assets')
   const products = useSection('home', 'products')
-  const conv = useSection('home', 'convert')
   const moss = useSection('home', 'moss')
-  const hl = useSection('home', 'highlights')
   const news = useSection('home', 'newsletter')
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -94,26 +92,11 @@ export function LandingPage() {
               </div>
             )}
           </div>
-        </section>
-      )}
-
-      {conv.visible && (
-        <section className="convert-band">
-          <div className="wrap convert-grid">
-            <Reveal><ConvertArt /></Reveal>
-            <Reveal className="convert-copy" delay={100}>
-              <h2>{fill(conv.title, p)}</h2>
-              <p>{fill(conv.text, p)}</p>
-              <div className="p-stats">{(conv.stats ?? []).map((s: StatDef, i: number) => <Stat key={i} s={s} p={p} />)}</div>
-              {conv.ctaLabel && <ArrowButton to={conv.ctaHref}>{fill(conv.ctaLabel, p)}</ArrowButton>}
-              {conv.linkLabel && <CmsLink href={conv.linkHref} className="u-link">{fill(conv.linkLabel, p)}</CmsLink>}
-            </Reveal>
-          </div>
           <div className="slant" aria-hidden="true" />
         </section>
       )}
 
-      {(moss.visible || hl.visible || news.visible) && (
+      {(moss.visible || news.visible) && (
         <section className="light-band">
           <div className="wrap">
             {moss.visible && (
@@ -126,27 +109,9 @@ export function LandingPage() {
                 </div>
                 <div className="moss-visual">
                   <SpinningCoin />
-                  <div className="p-stats moss-stats">{(moss.stats ?? []).map((s: StatDef, i: number) => <Stat key={i} s={s} p={p} />)}</div>
+                  <div className="p-stats moss-stats">{(moss.stats ?? []).slice(0, 1).map((s: StatDef, i: number) => <Stat key={i} s={s} p={p} />)}</div>
                 </div>
               </Reveal>
-            )}
-
-            {hl.visible && (
-              <>
-                <h2 className="center-title" id="highlights">{fill(hl.title, p)}</h2>
-                <div className="art-grid">
-                  {(hl.articles ?? []).map((a: { title: string; text: string; href: string; tag: string; date: string }, i: number) => (
-                    <Reveal as="article" key={i} className="art-card" delay={(i % 3) * 90}>
-                      <div className={`art-thumb t${i % 3}`} aria-hidden="true"><ProductIcon kind={(['stack', 'vault', 'dollar'] as const)[i % 3]} /></div>
-                      <div className="art-body">
-                        <h3><CmsLink href={a.href}>{fill(a.title, p)}</CmsLink></h3>
-                        <p>{fill(a.text, p)}</p>
-                        <span className="art-meta">{[a.tag, a.date].filter(Boolean).join(' • ')}</span>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-              </>
             )}
 
             {news.visible && (

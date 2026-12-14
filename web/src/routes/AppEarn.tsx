@@ -8,7 +8,7 @@ import { useWallet } from '../wallet'
 import { fmtAmount } from '../balances'
 import { TokenGlyph } from '../components/TokenGlyph'
 import { Reveal } from '../motion'
-import { compactUsd, type Opportunity, type Risk } from '../data'
+import { type Opportunity, type Risk } from '../data'
 import { fill, toNumber, useProtocol, useSection } from '../cms/content'
 
 const risks: Risk[] = ['Core', 'Medium', 'Advanced']
@@ -25,7 +25,6 @@ export function AppEarnPage() {
   )
   const asRisk = (r: unknown): Risk => (risks.includes(r as Risk) ? r as Risk : 'Core')
   const [risk, setRisk] = useState<Risk | null>(null)
-  const [net, setNet] = useState('All networks')
   const [open, setOpen] = useState<Opportunity | null>(null)
   const vaults = usePublicVaults().data ?? []
   const savVault = vaults.find(v => v.kind === 'savings' && v.assetSymbol.toUpperCase() === 'MUSD') ?? null
@@ -34,10 +33,9 @@ export function AppEarnPage() {
   const fixLive = useVaultState(fixVault).data
   const savRate = savLive ? savLive.rateBps / 100 : toNumber(sav.rate, p)
   const fixRate = fixLive ? fixLive.rateBps / 100 : toNumber(fix.rate, p)
-  const nets = ['All networks', ...new Set(opportunities.map(o => o.network))]
   const rows = useMemo(
-    () => opportunities.filter(o => (!risk || o.risk === risk) && (net === 'All networks' || o.network === net)),
-    [risk, net, opportunities],
+    () => opportunities.filter(o => !risk || o.risk === risk),
+    [risk, opportunities],
   )
   return (
     <div className="a-wrap">
@@ -49,7 +47,6 @@ export function AppEarnPage() {
           <p>{fill(sav.text, p)}</p>
           <div className="f-foot">
             <div><small>Rate</small><b>{savRate.toFixed(2)}%</b></div>
-            <div><small>Risk</small><RiskBar level={asRisk(sav.risk)} /></div>
             <button className="btn-app" onClick={() => setOpen({ id: 'sav', name: fill(sav.title, p), action: 'Supply mUSD', symbol: 'smUSD', network: 'Ethereum', risk: asRisk(sav.risk), rate: savRate, rate30: null, tvl: 0 })}>{fill(sav.button, p)}</button>
           </div>
         </Reveal>}
@@ -60,7 +57,6 @@ export function AppEarnPage() {
           <div className="f-foot">
             <div><small>Rate</small><b>{fixRate.toFixed(2)}%</b></div>
             {(fixVault?.maturity || fix.maturity) && <div><small>Maturity date</small><b>{fixVault?.maturity ? fmtDate(fixVault.maturity) : fill(fix.maturity, p)}</b></div>}
-            <div><small>Risk</small><RiskBar level={asRisk(fix.risk)} /></div>
             <button className="btn-app" onClick={() => setOpen({ id: 'fix', name: fill(fix.title, p), action: 'Supply mUSD', symbol: 'fmUSD', network: 'Ethereum', risk: asRisk(fix.risk), rate: fixRate, rate30: null, tvl: 0 })}>{fill(fix.button, p)}</button>
           </div>
         </Reveal>}
@@ -75,15 +71,11 @@ export function AppEarnPage() {
               <button key={r} className={`chip-btn ${risk === r ? 'on' : ''}`} aria-pressed={risk === r} onClick={() => setRisk(risk === r ? null : r)}>{r}</button>
             ))}
           </div>
-          <label className="pill-select">
-            <span className="sr">Network</span>
-            <select value={net} onChange={e => setNet(e.target.value)}>{nets.map(n => <option key={n}>{n}</option>)}</select>
-          </label>
         </div>
         <div className="t-wrap glass">
           <table className="t">
             <thead>
-              <tr><th>Token</th><th className="hide-sm">Network</th><th className="hide-xs">Risk profile</th><th className="r">Rate</th><th className="r hide-sm">30D rate</th><th className="r">TVL</th><th className="r hide-sm">My position</th></tr>
+              <tr><th>Token</th><th className="hide-xs">Risk profile</th><th className="r">Rate</th><th className="r hide-sm">My position</th></tr>
             </thead>
             <tbody>
               {rows.map(o => <EarnRow key={o.id} o={o} vaults={vaults} onOpen={setOpen} />)}
@@ -112,11 +104,8 @@ function EarnRow({ o, vaults, onOpen }: { o: Opportunity; vaults: Vault[]; onOpe
   return (
     <tr tabIndex={0} onClick={() => onOpen({ ...o, rate })} onKeyDown={e => e.key === 'Enter' && onOpen({ ...o, rate })}>
       <td><span className="tok"><TokenGlyph symbol={o.symbol} logo={o.logo} /><span><b>{o.name}</b><small>{o.action}{v ? <span className="live-tag" title={`Live vault on ${chainName(v.chainId)}`}>Live</span> : null}</small></span></span></td>
-      <td className="hide-sm"><span className="net-dot" title={v ? chainName(v.chainId) : o.network}>{(v ? chainName(v.chainId) : o.network)[0]}</span></td>
       <td className="hide-xs"><RiskBar level={o.risk} /></td>
       <td className="r num">{rate == null ? '–' : rate.toFixed(2) + '%'}</td>
-      <td className="r num hide-sm">{v ? '–' : o.rate30 == null ? '–' : o.rate30.toFixed(2) + '%'}</td>
-      <td className="r num">{v ? (live ? `${fmtAmount(live.totalAssets)} ${sym}` : '…') : compactUsd(o.tvl)}</td>
       <td className="r num hide-sm">{v && pos && pos.worth > 0 ? `${fmtAmount(pos.worth)} ${sym}` : <span className="muted">–</span>}</td>
     </tr>
   )
