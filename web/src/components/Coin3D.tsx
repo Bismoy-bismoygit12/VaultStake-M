@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 // so the M, the circuit traces and the lettering catch light like a struck coin.
 
 const M_SHAPE = 'M70 132V70h17l13 20 13-20h17v62h-15V96l-15 22-15-22v36z'
-const LEGEND = 'MOSSWIRE · STAKE · GOVERN · EARN · '
+const LEGEND = 'VAULTSTAKE · STAKE · GOVERN · EARN · '
 
 function tracePaths() {
   return Array.from({ length: 28 }, (_, i) => {

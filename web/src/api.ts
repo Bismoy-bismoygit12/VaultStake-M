@@ -15,7 +15,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: init.body ? { 'Content-Type': 'application/json', ...init.headers } : init.headers,
     })
   } catch {
-    throw new ApiError(0, 'Can’t reach the Mosswire server. Check that it is running.')
+    throw new ApiError(0, 'Can’t reach the VaultStake server. Check that it is running.')
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(res.status, data.error || `Request failed (${res.status})`)

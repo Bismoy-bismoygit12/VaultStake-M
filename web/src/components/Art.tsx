@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 
-// Original illustrations for Mosswire, drawn in SVG and coloured from theme variables.
+// Original illustrations for VaultStake, drawn in SVG and coloured from theme variables.
 
 type Glyph = 'dollar' | 'moss' | 'leaf' | 'stack' | 'vault' | 'bolt' | 'sprout' | 'swap'
 
@@ -92,7 +92,7 @@ const TRACES = Array.from({ length: 28 }, (_, i) => {
 const M_SHAPE = 'M70 132V70h17l13 20 13-20h17v62h-15V96l-15 22-15-22v36z'
 
 /** Gold MOSS coin face: reeded rim, engraved legend, segmented ring, concentric engraving, circuit traces, embossed M. */
-export function MossCoinFace({ legend = 'MOSSWIRE · STAKE · GOVERN · EARN · ' }: { legend?: string }) {
+export function MossCoinFace({ legend = 'VAULTSTAKE · STAKE · GOVERN · EARN · ' }: { legend?: string }) {
   const id = 'mf' + useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg className="moss-face" viewBox="0 0 200 200">
@@ -137,7 +137,7 @@ export function SpinningCoin() {
 }
 
 /** Bimetallic silver coin with a gold centre: reeded rim, bevelled field, engraved legend, embossed emblem. Rocks in 3D. */
-export function MetalCoin({ children, legend = 'MOSSWIRE · SAVINGS · DOLLAR · ' }: { children: ReactNode; legend?: string }) {
+export function MetalCoin({ children, legend = 'VAULTSTAKE · SAVINGS · DOLLAR · ' }: { children: ReactNode; legend?: string }) {
   const id = 'mc' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const layers = 14
   return (

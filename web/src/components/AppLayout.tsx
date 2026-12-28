@@ -35,7 +35,7 @@ export function AppLayout() {
         <a href="#main" className="skip">Skip to content</a>
         <TestnetNotice />
         <header className="a-head">
-          <Link to="/" className="brand" aria-label="Mosswire home"><Logo /></Link>
+          <Link to="/" className="brand" aria-label="VaultStake home"><Logo /></Link>
           <nav className="a-tabs" aria-label="App">
             {tabs.map(t => (
               <Link key={t.to} to={t.to} className="a-tab" activeProps={{ className: 'active' }}>

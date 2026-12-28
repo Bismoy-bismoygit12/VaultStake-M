@@ -1,4 +1,4 @@
-# Mosswire image for self-hosting (VPS). Railway does not use this file:
+# VaultStake image for self-hosting (VPS). Railway does not use this file:
 # it lives outside the repo root on purpose, so Railway keeps its own build.
 # Build from the repo root:  docker build -f deploy/vps/Dockerfile .
 

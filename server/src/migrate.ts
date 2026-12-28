@@ -102,8 +102,20 @@ const seedAssets = [
   ['token', 'Dai', 'DAI', 'Ethereum', '0x6B175474E89094C44Da98b954EedeAC495271d0F', 18, 1, 0, 4.25, 2140000000, true],
 ]
 
+const oldAboutText = {
+  title: 'About Mosswire',
+  intro: 'Mosswire is an independent demo of a stablecoin savings app. You can supply test tokens to vaults, watch them earn a rate, stake, swap and withdraw, all on the Sepolia test network.',
+  independent: 'Mosswire is its own project. It is not affiliated with, endorsed by, or a copy of any other protocol, wallet or company.',
+}
+
 async function main() {
   await pool.query(sql)
+
+  // The site used to be called Mosswire. The About page was saved in the CMS with that name, so its saved
+  // copy hides the new defaults. Update only fields that still hold the old default text, never edited ones.
+  for (const [field, was] of Object.entries(oldAboutText))
+    await pool.query(`update ${SCHEMA}.content set data = jsonb_set(data, array[$1::text], to_jsonb($2::text)), updated_at = now() where page = 'about' and section = 'about' and data->>$1 = $3`,
+      [field, was.replace('Mosswire', 'VaultStake'), was])
 
   const { rows } = await pool.query(`select count(*)::int as n from ${SCHEMA}.admins`)
   if (rows[0].n === 0) {

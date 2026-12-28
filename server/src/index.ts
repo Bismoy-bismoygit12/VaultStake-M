@@ -216,7 +216,7 @@ async function rpcChainId(url: string): Promise<number> {
 }
 
 async function checkNetwork(n: z.infer<typeof networkBody>, res: Response): Promise<boolean> {
-  if (BUILT_IN.has(n.chainId)) { res.status(409).json({ error: 'That chain is already built into Mosswire' }); return false }
+  if (BUILT_IN.has(n.chainId)) { res.status(409).json({ error: 'That chain is already built into VaultStake' }); return false }
   let got: number
   try { got = await rpcChainId(n.rpcUrl) } catch {
     res.status(400).json({ error: 'The RPC URL did not answer. Check the link and try again.' }); return false
@@ -396,7 +396,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: 'Something went wrong on the server. Try again.' })
 })
 
-const server = app.listen(PORT, () => console.log(`Mosswire API on http://localhost:${PORT}`))
+const server = app.listen(PORT, () => console.log(`VaultStake API on http://localhost:${PORT}`))
 const stop = () => server.close(() => pool.end().then(() => process.exit(0)))
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)

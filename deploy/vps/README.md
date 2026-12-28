@@ -1,6 +1,6 @@
 # Self-host on a VPS with Docker
 
-This folder runs Mosswire (app + its own PostgreSQL) as an isolated Docker Compose
+This folder runs VaultStake (app + its own PostgreSQL) as an isolated Docker Compose
 project called `mosswire`. It is built to sit next to other sites on the same server:
 
 - Container, network and volume names all start with `mosswire`, so they never clash.
@@ -31,7 +31,7 @@ cd mosswire && git pull && cd deploy/vps && docker compose up -d --build
 
 ```nginx
 server {
-    server_name mosswire.example.com;
+    server_name vaultstake.example.com;
     location / {
         proxy_pass http://127.0.0.1:5181;
         proxy_set_header Host $host;
@@ -41,7 +41,7 @@ server {
 }
 ```
 
-Then `sudo certbot --nginx -d mosswire.example.com` for HTTPS.
+Then `sudo certbot --nginx -d vaultstake.example.com` for HTTPS.
 
 ## Backup the database
 

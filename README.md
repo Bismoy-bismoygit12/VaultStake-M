@@ -1,6 +1,6 @@
-# Mosswire
+# VaultStake
 
-Mosswire is a stablecoin savings site. Visitors connect MetaMask, see their real balances on every network, and put test stablecoins into on-chain vaults that pay a yearly rate. Admins run everything from a built-in admin panel: the coins the site lists, the networks it knows, the vault contracts it deploys, and every piece of text on every page.
+VaultStake is a stablecoin savings site. Visitors connect MetaMask, see their real balances on every network, and put test stablecoins into on-chain vaults that pay a yearly rate. Admins run everything from a built-in admin panel: the coins the site lists, the networks it knows, the vault contracts it deploys, and every piece of text on every page.
 
 ![Home](screenshots/1-home-terminal.jpg)
 
@@ -179,7 +179,7 @@ For local testing without a testnet, development builds also know the Hardhat ch
 
 ## Coin logos
 
-`GET /api/logos?symbols=ETH,USDC` returns the admin-set logo link if there is one, else the CoinGecko image for the highest-ranked coin with that ticker. Lookups are cached in the `coin_logos` table for 30 days. Mosswire's own tokens (MOSS, mUSD, smUSD, fmUSD, stmUSD, CNPY, ROOT) are never looked up.
+`GET /api/logos?symbols=ETH,USDC` returns the admin-set logo link if there is one, else the CoinGecko image for the highest-ranked coin with that ticker. Lookups are cached in the `coin_logos` table for 30 days. VaultStake's own tokens (MOSS, mUSD, smUSD, fmUSD, stmUSD, CNPY, ROOT) are never looked up.
 
 ## Security notes
 

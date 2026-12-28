@@ -54,7 +54,7 @@ export const fmtAmount = (n: number | null) =>
 export interface WalletCoin { chainId: number; chain: string; symbol: string; amount: number; usd: number | null; testnet: boolean; current: boolean }
 
 /**
- * The connected account's native coin on every network Mosswire knows, mainnets and testnets,
+ * The connected account's native coin on every network VaultStake knows, mainnets and testnets,
  * read straight from each chain. Keyed by address, so switching accounts in MetaMask reloads it.
  * Testnet coins have no market value, so they carry no USD figure.
  */

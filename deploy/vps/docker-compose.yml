@@ -1,4 +1,4 @@
-# Mosswire on a shared VPS.
+# VaultStake on a shared VPS.
 # - Own compose project name, network and volume, so nothing clashes with other sites.
 # - The app listens only on 127.0.0.1:${APP_PORT}; the VPS's existing reverse proxy
 #   (nginx / Caddy / Traefik) forwards the domain to it and handles HTTPS.

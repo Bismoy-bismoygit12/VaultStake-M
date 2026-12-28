@@ -1,6 +1,6 @@
 import { q } from './db.js'
 
-// Mosswire's own tokens are not listed on any exchange: never look these up,
+// VaultStake's own tokens are not listed on any exchange: never look these up,
 // or a search would return an unrelated coin with the same ticker.
 const IN_HOUSE = new Set(['MOSS', 'MUSD', 'SMUSD', 'FMUSD', 'STMUSD', 'CNPY', 'ROOT'])
 

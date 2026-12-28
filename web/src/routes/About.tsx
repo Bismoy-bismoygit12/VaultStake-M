@@ -27,7 +27,7 @@ export function TermsPage() {
     <section className="page wrap prose-page">
       <h1>{String(t.title)}</h1>
       {paras(t.body).map((p, i) => <p key={i}>{p}</p>)}
-      <p><Link to="/about">About Mosswire</Link></p>
+      <p><Link to="/about">About VaultStake</Link></p>
     </section>
   )
 }

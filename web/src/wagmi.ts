@@ -20,7 +20,7 @@ const baseOpts = {
   // MetaMask first; the generic one covers any other wallet that injects window.ethereum.
   // Desktop: the browser extension. Phone without a wallet: MetaMask's connector opens the MetaMask app, which asks
   // to approve the connection (and every transaction) and then returns to the site.
-  connectors: [injected({ target: 'metaMask' }), injected(), metaMask({ dapp: { name: 'Mosswire', url: typeof location === 'undefined' ? undefined : location.origin } })],
+  connectors: [injected({ target: 'metaMask' }), injected(), metaMask({ dapp: { name: 'VaultStake', url: typeof location === 'undefined' ? undefined : location.origin } })],
   transports: {
     [mainnet.id]: rpc('https://ethereum-rpc.publicnode.com'),
     [arbitrum.id]: rpc('https://arbitrum-one-rpc.publicnode.com'),

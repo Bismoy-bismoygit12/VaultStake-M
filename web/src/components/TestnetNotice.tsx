@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 export function TestnetNotice() {
   return (
     <div className="testnet-notice" role="note">
-      <strong>Testnet demo.</strong> Mosswire runs on Sepolia with free test tokens that have no real value. Independent project. <Link to="/about">About</Link>
+      <strong>Testnet demo.</strong> VaultStake runs on Sepolia with free test tokens that have no real value. Independent project. <Link to="/about">About</Link>
     </div>
   )
 }

@@ -24,7 +24,7 @@ export function pickVault(vaults: Vault[], opp: Opportunity | null, walletChain?
  * The connected wallet's real balance of the token an Earn row supplies.
  * Tokens are read by the contract listed in Admin → Coins and tokens; a chain's own coin (ETH) by its native balance.
  */
-// Mosswire's own tokens: no contracts deployed yet, so there is nothing to read.
+// VaultStake's own tokens: no contracts deployed yet, so there is nothing to read.
 const IN_HOUSE = new Set(['MOSS', 'MUSD', 'SMUSD', 'FMUSD', 'STMUSD', 'CNPY', 'ROOT'])
 
 function useSupplyBalance(opp: Opportunity | null, address: `0x${string}` | null) {
@@ -104,8 +104,8 @@ export function SupplyDialog({ opp, onClose }: { opp: Opportunity | null; onClos
               <span className="tok-pill">{token}</span>
             </div>
           </div>
-          {bal.state === 'unlisted' && <p className="muted small-note">Mosswire can't read your {token} on {opp.network} yet. Add {token} on {opp.network} in Admin → Coins and tokens.</p>}
-          {!vault && bal.state === 'soon' && <p className="muted small-note">{token} is Mosswire's own token. Its contract isn't live yet, so there is no balance to read.</p>}
+          {bal.state === 'unlisted' && <p className="muted small-note">VaultStake can't read your {token} on {opp.network} yet. Add {token} on {opp.network} in Admin → Coins and tokens.</p>}
+          {!vault && bal.state === 'soon' && <p className="muted small-note">{token} is VaultStake's own token. Its contract isn't live yet, so there is no balance to read.</p>}
           {over && <p className="form-error" role="alert">That's more than the {fmtAmount(bal.state === 'ok' ? bal.amount : 0)} {token} in this wallet.</p>}
           <dl className="kv">
             <div><dt>{fixed ? 'Locked rate' : 'Rate'}</dt><dd>{rate == null ? 'Points only' : rate.toFixed(2) + '% APY'}</dd></div>

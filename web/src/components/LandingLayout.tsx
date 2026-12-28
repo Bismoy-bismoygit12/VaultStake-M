@@ -65,7 +65,7 @@ function LandingShell() {
       <a href="#main" className="skip">Skip to content</a>
         <TestnetNotice />
       <header className={`l-head ${scrolled ? 'is-scrolled' : ''} ${burger ? 'is-open' : ''}`}>
-        <Link to="/" className="brand" aria-label="Mosswire home"><Logo /></Link>
+        <Link to="/" className="brand" aria-label="VaultStake home"><Logo /></Link>
         {head.visible && (
           <nav className="l-nav" aria-label="Main">
             {yieldLinks.length + vaults.length > 0 && (

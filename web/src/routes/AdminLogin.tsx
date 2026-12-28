@@ -24,9 +24,9 @@ export function AdminLoginPage() {
         }}
       >
         <h1>Admin sign in</h1>
-        <p className="muted">For the Mosswire team. Edit the site’s pages and the coins and tokens it lists.</p>
+        <p className="muted">For the VaultStake team. Edit the site’s pages and the coins and tokens it lists.</p>
         <label className="field"><span>Email</span>
-          <input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@mosswire.app" />
+          <input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
         </label>
         <label className="field"><span>Password</span>
           <input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />

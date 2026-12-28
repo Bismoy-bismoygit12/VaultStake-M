@@ -45,7 +45,7 @@ export function AppPortfolioPage() {
             <h1>{busy ? 'Reading balances…' : usd(grand)}</h1>
             <p className="muted">{found
               ? `${found} balance${found === 1 ? '' : 's'} found in this wallet.${hasTestnet ? ' Testnet coins have no dollar value.' : ''}`
-              : busy ? 'Checking every network…' : 'This wallet holds nothing yet on the networks Mosswire reads.'}</p>
+              : busy ? 'Checking every network…' : 'This wallet holds nothing yet on the networks VaultStake reads.'}</p>
           </div>
           <div className="pos-list">
             {wallet.coins.filter(c => c.amount > 0).slice(0, 3).map(c => (
@@ -92,7 +92,7 @@ export function AppPortfolioPage() {
                 <td className="r num hide-xs">{t.testnet ? 'No value' : '–'}</td>
               </tr>
             ))}
-            {!wallet.coins.length && !vaultTokens.length && <tr><td colSpan={4} className="empty-row">{wallet.loading ? 'Checking every network…' : 'No coins found on the networks Mosswire reads.'}</td></tr>}
+            {!wallet.coins.length && !vaultTokens.length && <tr><td colSpan={4} className="empty-row">{wallet.loading ? 'Checking every network…' : 'No coins found on the networks VaultStake reads.'}</td></tr>}
           </tbody>
         </table>
       </div>

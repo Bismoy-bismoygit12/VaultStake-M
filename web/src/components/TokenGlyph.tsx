@@ -41,7 +41,7 @@ export function useLogo(symbol: string) {
   }).data ?? null
 }
 
-/** Coin icon: the real logo when one exists, otherwise Mosswire's generated mark. Pass `logo` to force a URL. */
+/** Coin icon: the real logo when one exists, otherwise VaultStake's generated mark. Pass `logo` to force a URL. */
 export function TokenGlyph({ symbol, size = 32, logo }: { symbol: string; size?: number; logo?: string | null }) {
   const found = useLogo(symbol)
   const src = logo?.startsWith('https://') ? logo : found

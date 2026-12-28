@@ -33,7 +33,7 @@ export const PAGES: PageDef[] = [
         fields: [t('title', 'Headline'), t('subPrefix', 'Second line, before the highlight'), t('subHighlight', 'Second line, highlighted part'),
           ta('text', 'Description'), t('ctaLabel', 'Button text'), url('ctaHref', 'Button link'), list('stats', 'Rates under the button', 'Rate', statFields, 4)],
         defaults: {
-          title: 'Idle stablecoins, now on payroll', subPrefix: 'Earn, stake and swap with', subHighlight: 'Mosswire',
+          title: 'Idle stablecoins, now on payroll', subPrefix: 'Earn, stake and swap with', subHighlight: 'VaultStake',
           text: 'Pick a rate, pick your risk, and watch the balance tick up with every block. Your keys stay in your wallet the whole time.',
           ctaLabel: 'Open App', ctaHref: '/app/earn',
           stats: [
@@ -61,7 +61,7 @@ export const PAGES: PageDef[] = [
               stats: [{ label: 'Vaults', value: '{vaultsUpTo}', format: 'percent', suffix: 'APY', prefix: 'Up to' }] },
             { icon: 'bolt', name: 'stmUSD', title: 'Back the borrowers, earn more', text: 'Your stablecoins fund loans taken against staked MOSS. More risk than savings, and a higher rate to match.', ctaLabel: 'Open stmUSD', ctaHref: '/app/earn',
               stats: [{ label: 'stmUSD', value: '{stakedRate}', format: 'percent', suffix: 'APY' }, { label: 'Tokens', value: 'Test only', format: 'plain' }] },
-            { icon: 'sprout', name: 'Ecosystem Rewards', title: 'Bonus tokens from projects on Mosswire', text: 'Supply mUSD and collect tokens and points from teams building on top of the protocol.', ctaLabel: 'See rewards', ctaHref: '/app/earn',
+            { icon: 'sprout', name: 'Ecosystem Rewards', title: 'Bonus tokens from projects on VaultStake', text: 'Supply mUSD and collect tokens and points from teams building on top of the protocol.', ctaLabel: 'See rewards', ctaHref: '/app/earn',
               stats: [{ label: 'Canopy Rewards', value: '6.02', format: 'percent', suffix: 'APY' }, { label: 'Root Points', value: '4.4', format: 'percent', suffix: 'APY' }] },
           ],
         },
@@ -92,7 +92,7 @@ export const PAGES: PageDef[] = [
         id: 'highlights', label: 'Highlights', help: 'Article cards.',
         fields: [t('title', 'Section title'), list('articles', 'Articles', 'Article', [t('title', 'Title'), ta('text', 'Summary'), url('href', 'Link'), t('tag', 'Category'), t('date', 'Date')], 9)],
         defaults: {
-          title: 'From the Mosswire desk',
+          title: 'From the VaultStake desk',
           articles: [
             { title: 'Fixed or variable: which rate fits you?', text: 'A fixed rate is locked until a date. A variable rate moves with demand but lets you leave any time. Here is how to choose.', href: '#', tag: 'Getting started', date: 'December 4, 2026' },
             { title: 'What a vault curator actually does', text: 'Curators pick the lending markets a vault can use, set caps on each one and add time delays before any change goes live.', href: '#', tag: 'Vaults', date: 'November 20, 2026' },
@@ -136,9 +136,9 @@ export const PAGES: PageDef[] = [
           blurb: 'Savings, staking and swaps for stablecoin holders. Your keys never leave your wallet.',
           columns: [
             { title: 'Products', links: [{ label: 'Savings', href: '/app/earn' }, { label: 'Fixed Yield', href: '/app/earn' }, { label: 'Vaults', href: '/app/earn' }, { label: 'Stake', href: '/app/stake' }, { label: 'Swap', href: '/app/convert' }] },
-            { title: 'Mosswire', links: [{ label: 'About this project', href: '/about' }, { label: 'Terms of use', href: '/terms' }, { label: 'Highlights', href: '#highlights' }, { label: 'Admin', href: '/admin' }] },
+            { title: 'VaultStake', links: [{ label: 'About this project', href: '/about' }, { label: 'Terms of use', href: '/terms' }, { label: 'Highlights', href: '#highlights' }, { label: 'Admin', href: '/admin' }] },
           ],
-          fine: 'Mosswire is an independent testnet demo on Sepolia. It uses test tokens with no real value, is not affiliated with any other protocol, and nothing here is financial advice.',
+          fine: 'VaultStake is an independent testnet demo on Sepolia. It uses test tokens with no real value, is not affiliated with any other protocol, and nothing here is financial advice.',
         },
       },
     ],
@@ -147,13 +147,13 @@ export const PAGES: PageDef[] = [
     id: 'earn', label: 'App: Earn', path: '/app/earn', help: 'Savings, Fixed Yield and the table of opportunities.',
     sections: [
       { id: 'intro', label: 'Page heading', fields: [list('chips', 'Small labels above the title', 'Label', [t('text', 'Text')], 4), t('title', 'Title'), ta('text', 'Description')],
-        defaults: { chips: [{ text: 'Sepolia testnet' }, { text: 'Test tokens only' }], title: 'Choose how hard your dollars work', text: 'Mosswire gives you non-custodial access to mUSD and the products built on it. Several strategies, one place.' } },
+        defaults: { chips: [{ text: 'Sepolia testnet' }, { text: 'Test tokens only' }], title: 'Choose how hard your dollars work', text: 'VaultStake gives you non-custodial access to mUSD and the products built on it. Several strategies, one place.' } },
       { id: 'savings', label: 'Moss Savings card', fields: [t('badge', 'Badge'), t('title', 'Title'), ta('text', 'Description'), t('rate', 'Rate', 'Number or {placeholder}'), sel('risk', 'Risk', RISKS), t('button', 'Button text')],
         defaults: { badge: 'Testnet vault', title: 'Moss Savings', text: 'smUSD gives you the Moss Savings Rate with instant withdrawals and no fees. The rate is variable and paid from protocol revenue.', rate: '{savingsRate}', risk: 'Core', button: 'Supply' } },
       { id: 'fixed', label: 'Fixed Yield card', fields: [t('badge', 'Badge'), t('title', 'Title'), ta('text', 'Description'), t('rate', 'Rate', 'Number or {placeholder}'), t('maturity', 'Maturity date'), sel('risk', 'Risk', RISKS), t('button', 'Button text')],
         defaults: { badge: 'Fixed yield', title: 'Fixed Yield', text: 'Your rate is locked when you supply. Hold to the maturity date to receive it. Leaving early gives back what you put in, without the interest.', rate: '{fixedRate}', maturity: '30 Jun 2027', risk: 'Core', button: 'Supply' } },
       { id: 'opportunities', label: 'Earn opportunities table',
-        fields: [t('title', 'Section title'), list('rows', 'Rows', 'Opportunity', [t('name', 'Name'), t('action', 'Action line'), t('symbol', 'Token symbol', 'Its real logo is found from this, like USDC or ETH'), url('logo', 'Logo link (optional)', 'A full https:// image link. Use it for Mosswire tokens that are not on exchanges'), t('network', 'Network'), sel('risk', 'Risk', RISKS),
+        fields: [t('title', 'Section title'), list('rows', 'Rows', 'Opportunity', [t('name', 'Name'), t('action', 'Action line'), t('symbol', 'Token symbol', 'Its real logo is found from this, like USDC or ETH'), url('logo', 'Logo link (optional)', 'A full https:// image link. Use it for VaultStake tokens that are not on exchanges'), t('network', 'Network'), sel('risk', 'Risk', RISKS),
           num('rate', 'Rate %', 'Leave empty for points only'), num('rate30', '30-day rate %'), num('tvl', 'TVL in USD', undefined, 1)], 30)],
         defaults: {
           title: 'Earn opportunities',
@@ -196,8 +196,8 @@ export const PAGES: PageDef[] = [
         defaults: { highlight: 'Connect your wallet', title: 'to see your balances and get started', text: 'Your portfolio, open positions and available assets appear here once you connect.', button: 'Connect wallet' } },
       { id: 'assets', label: 'Coins and tokens table', fields: [t('title', 'Section title')], defaults: { title: 'Supported coins and tokens' } },
       { id: 'cards', label: 'Product cards', fields: [t('title', 'Section title'), list('items', 'Cards', 'Card', [sel('icon', 'Icon', ICONS), t('name', 'Name'), t('badge', 'Badge', 'Text or {placeholder}'), ta('text', 'Description'), sel('risk', 'Risk', RISKS), t('cta', 'Button text'), url('href', 'Button link')], 6)],
-        defaults: { title: 'Earn with Mosswire', items: [
-          { icon: 'dollar', name: 'smUSD', badge: '{savingsRate}%', text: 'The Moss Savings Rate, the base rate for stablecoins on Mosswire.', risk: 'Core', cta: 'Open smUSD', href: '/app/earn' },
+        defaults: { title: 'Earn with VaultStake', items: [
+          { icon: 'dollar', name: 'smUSD', badge: '{savingsRate}%', text: 'The Moss Savings Rate, the base rate for stablecoins on VaultStake.', risk: 'Core', cta: 'Open smUSD', href: '/app/earn' },
           { icon: 'vault', name: 'Vaults', badge: 'up to {vaultsUpTo}%', text: 'Spread USDC, USDT or mUSD across curated lending markets.', risk: 'Medium', cta: 'Open Vaults', href: '/app/earn' },
           { icon: 'moss', name: 'Stake MOSS', badge: '{mossStakeRate}%', text: 'Stake MOSS to vote, earn rewards and borrow mUSD.', risk: 'Advanced', cta: 'Open staking', href: '/app/stake' },
         ] } },
@@ -212,23 +212,23 @@ export const PAGES: PageDef[] = [
     id: 'about', label: 'About and terms', path: '/about', help: 'The About page and the Terms page, linked from the footer and the testnet notice.',
     sections: [
       { id: 'about', label: 'About page',
-        fields: [t('title', 'Title'), ta('intro', 'What Mosswire is'), ta('testnet', 'Testnet notice'), t('owner', 'Who runs it', 'Your name or team name'), t('contact', 'Contact', 'An email address or a link'), ta('independent', 'Independence note')],
+        fields: [t('title', 'Title'), ta('intro', 'What VaultStake is'), ta('testnet', 'Testnet notice'), t('owner', 'Who runs it', 'Your name or team name'), t('contact', 'Contact', 'An email address or a link'), ta('independent', 'Independence note')],
         defaults: {
-          title: 'About Mosswire',
-          intro: 'Mosswire is an independent demo of a stablecoin savings app. You can supply test tokens to vaults, watch them earn a rate, stake, swap and withdraw, all on the Sepolia test network.',
+          title: 'About VaultStake',
+          intro: 'VaultStake is an independent demo of a stablecoin savings app. You can supply test tokens to vaults, watch them earn a rate, stake, swap and withdraw, all on the Sepolia test network.',
           testnet: 'Everything here runs on Sepolia, a public Ethereum test network. The tokens are free test tokens from the site’s faucet and have no real value. Never send real funds to these contracts.',
           owner: '', contact: '',
-          independent: 'Mosswire is its own project. It is not affiliated with, endorsed by, or a copy of any other protocol, wallet or company.',
+          independent: 'VaultStake is its own project. It is not affiliated with, endorsed by, or a copy of any other protocol, wallet or company.',
         } },
       { id: 'terms', label: 'Terms page', fields: [t('title', 'Title'), ta('body', 'Terms')],
-        defaults: { title: 'Terms of use', body: 'Mosswire is experimental software provided as is, for testing and learning only. It runs on a test network with tokens that have no value. Rates shown are set by the site’s admin for the demo and can change at any time. Nothing on this site is financial advice. Your wallet signs every transaction, and Mosswire never holds your keys.' } },
+        defaults: { title: 'Terms of use', body: 'VaultStake is experimental software provided as is, for testing and learning only. It runs on a test network with tokens that have no value. Rates shown are set by the site’s admin for the demo and can change at any time. Nothing on this site is financial advice. Your wallet signs every transaction, and VaultStake never holds your keys.' } },
     ],
   },
   {
     id: 'settings', label: 'Site settings', path: '/', help: 'Brand name and the protocol figures that {placeholders} use everywhere.',
     sections: [
       { id: 'brand', label: 'Brand', fields: [t('name', 'Site name', 'Shown next to the logo and in the browser tab'), t('tagline', 'Browser tab tagline')],
-        defaults: { name: 'mosswire', tagline: 'put your stablecoins to work' } },
+        defaults: { name: 'VaultStake', tagline: 'put your stablecoins to work' } },
       { id: 'protocol', label: 'Protocol figures', help: 'Change a number here and every {placeholder} that uses it updates.',
         fields: [num('savingsRate', 'Moss Savings Rate % — {savingsRate}'), num('stakedRate', 'stmUSD rate % — {stakedRate}'), num('fixedRate', 'Fixed Yield % — {fixedRate}'),
           num('vaultsUpTo', 'Best vault rate % — {vaultsUpTo}'), num('musdSupply', 'mUSD supply — {musdSupply}', undefined, 1), num('musdCollateral', 'mUSD collateral, USD — {musdCollateral}', undefined, 1),

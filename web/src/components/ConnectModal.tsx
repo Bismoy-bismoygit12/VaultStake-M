@@ -20,7 +20,7 @@ export function ConnectModal() {
           <h2>Connect a wallet</h2>
           <button className="icon-btn" onClick={w.closeModal} aria-label="Close">×</button>
         </header>
-        <p className="muted">Mosswire never holds your keys. Your wallet signs every deposit and withdrawal.</p>
+        <p className="muted">VaultStake never holds your keys. Your wallet signs every deposit and withdrawal.</p>
         {w.hasMetaMask ? (
           <button className="wallet-option" onClick={() => w.connect('metaMask')} disabled={w.status === 'connecting'} aria-busy={w.status === 'connecting' || undefined}>
             <MetaMaskMark />
@@ -44,7 +44,7 @@ export function ConnectModal() {
               <MetaMaskMark />
               <span>
                 <strong>Open inside MetaMask</strong>
-                <small>Or use Mosswire in MetaMask's own browser</small>
+                <small>Or use VaultStake in MetaMask's own browser</small>
               </span>
             </a>
           </>
@@ -65,7 +65,7 @@ export function ConnectModal() {
           </span>
         </button>
         {w.error && <p className="form-error" role="alert">{w.error}</p>}
-        <p className="fine">By connecting you agree that Mosswire vaults are experimental software and rates can change.</p>
+        <p className="fine">By connecting you agree that VaultStake vaults are experimental software and rates can change.</p>
       </div>
     </dialog>
   )
